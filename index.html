@@ -1,0 +1,3558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="terracotta">
+  <title>SwapCampus — Campus Second-Hand Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm coffee-brown, steamed oat milk, and roasted espresso */
+      --background: #f7f2eb;
+      --surface-container-low: #fffcf8;
+      --surface-container: #efe6da;
+      --surface-container-high: #e3d5c3;
+
+      /* Ink */
+      --on-surface: #2a1d15;
+      --on-surface-variant: #614d40;
+
+      /* Rules & borders */
+      --outline: #b49c87;
+      --outline-variant: #e2d4c3;
+
+      /* Accents: warm coffee-brown & caramel crema + sage verification counterpoint */
+      --primary: #6d432a;
+      --primary-hover: #57331e;
+      --on-primary: #fffdf9;
+      --primary-container: #f1e3d3;
+      --on-primary-container: #4a2b18;
+      --secondary: #8c6137;
+      --tertiary: #2c6852;
+      --tertiary-container: #e2efe9;
+      --on-tertiary-container: #1b4b39;
+      --tertiary-border: #b6d4c6;
+      --positive: #2c6852;
+      --warning: #9e5f18;
+      --warning-container: #faecd8;
+      --on-warning-container: #693c08;
+      --error: #a63429;
+      --on-error: #fffdf9;
+      --error-container: #fae5e2;
+      --on-error-container: #751f17;
+
+      /* Data & category tones */
+      --data-1: #6d432a;
+      --data-2: #2c6852;
+      --data-3: #b07d44;
+      --data-4: #8b4a3e;
+      --data-context: #a69484;
+
+      /* Focus ring */
+      --focus: #6d432a;
+
+      /* Typography */
+      --font-headline: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+      /* Dashboard / Marketplace type scale */
+      --display-size: clamp(2.15rem, 1.5rem + 2.2vw, 3rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.65vw, 1.65rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Shape */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-arch: 26px 26px 10px 10px;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --soft-shadow: 0 4px 18px rgb(42 29 21 / 0.05);
+      --soft-shadow-raised: 0 12px 28px rgb(42 29 21 / 0.1);
+      --modal-backdrop: rgb(32 21 15 / 0.54);
+      --glass-badge: rgb(255 252 248 / 0.92);
+      --brass-gradient: linear-gradient(90deg, var(--outline-variant), var(--secondary), var(--outline-variant));
+      --hero-tint: linear-gradient(135deg, var(--surface-container-low) 0%, var(--primary-container) 100%);
+      --warm-hairline: 1px solid var(--outline-variant);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    img, svg { display: block; max-width: 100%; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Header Bar */
+    .site-header {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--warm-hairline);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--rounded);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--soft-shadow);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+    .brand-sub {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover { background-color: var(--surface-container-high); }
+    .btn-ghost {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover { background-color: var(--surface-container); }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-secondary .count-pill,
+    .btn-ghost .count-pill {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Student identity verification pill in header */
+    .student-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      border: var(--warm-hairline);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .student-pill:hover { background-color: var(--surface-container-high); }
+    .avatar-wrap {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid var(--outline);
+      background-color: var(--surface-container-low);
+    }
+    .student-pill-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .student-pill-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .verify-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .verify-chip.is-verified { color: var(--tertiary); }
+    .verify-chip.is-unverified { color: var(--warning); }
+
+    /* Hero Band */
+    .hero-band {
+      background: var(--hero-tint);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--soft-shadow);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--secondary);
+      margin-bottom: var(--space-sm);
+    }
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .hero-lede {
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 58ch;
+      color: var(--on-surface-variant);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Riad-Arch KPI Tiles */
+    .kpi-arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .arch-card {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-sm) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+    }
+    .arch-card.is-featured {
+      background-color: var(--primary-container);
+      border-color: var(--outline);
+    }
+    .arch-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .arch-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.65rem, 1.3rem + 1vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .arch-note {
+      margin-top: var(--space-xs);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Ornamental Brass Divider */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Designated Campus Pickup Hubs Strip */
+    .pickup-section {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .pickup-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pickup-header h2 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .pickup-sub {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+    }
+    .pickup-hub-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .hub-pill:hover { background-color: var(--surface-container); }
+    .hub-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .hub-pill .hub-count {
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .hub-pill.is-active .hub-count {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .hub-note-banner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    /* Filter & Search Bar */
+    .filter-panel {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .category-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .cat-pill:hover { background-color: var(--surface-container); }
+    .cat-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .cat-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: var(--surface-container);
+    }
+    .cat-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .input-control,
+    .select-control,
+    .textarea-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.92rem;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .textarea-control {
+      min-height: 88px;
+      resize: vertical;
+    }
+    .input-control:focus,
+    .select-control:focus,
+    .textarea-control:focus {
+      border-color: var(--primary);
+      background-color: var(--surface-container-low);
+    }
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: var(--space-md);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .search-wrap .input-control {
+      padding-left: 2.5rem;
+    }
+
+    /* Listings Header */
+    .listings-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .listings-title-group h2 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .listings-count {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(278px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .item-card {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .item-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background-color: var(--surface-container);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .item-media img,
+    .item-media svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .media-top-badges {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+    .condition-badge {
+      background-color: var(--glass-badge);
+      color: var(--on-surface);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-full);
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .save-icon-btn {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+      background-color: var(--glass-badge);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .save-icon-btn:hover { background-color: var(--surface-container); }
+    .save-icon-btn.is-saved {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .media-bottom-price {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+    .price-tag {
+      background-color: var(--on-surface);
+      color: var(--on-primary);
+      border-radius: var(--rounded-sm);
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--soft-shadow);
+    }
+    .price-tag.is-free {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .swap-badge {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-sm);
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .item-body {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+    .item-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .item-title:hover { color: var(--primary); }
+    .item-note {
+      margin: 0;
+      font-size: 0.855rem;
+      color: var(--on-surface-variant);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .pickup-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: auto;
+    }
+    .pickup-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .item-footer {
+      border-top: var(--warm-hairline);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .seller-mini {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+    .seller-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--outline);
+      background-color: var(--surface-container-low);
+    }
+    .seller-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .seller-name {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seller-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+    .seller-verified.is-pending {
+      color: var(--warning);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-2xl) var(--space-lg);
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: var(--space-sm);
+    }
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+    }
+    .empty-state p {
+      margin: 0;
+      max-width: 48ch;
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--warm-hairline);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-backdrop);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 50;
+    }
+    .modal-overlay.is-open { display: flex; }
+    .modal-panel {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow-raised);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-panel.is-wide { max-width: 900px; }
+    .modal-header {
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--warm-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .close-btn:hover { background-color: var(--surface-container); }
+    .modal-body {
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .modal-footer {
+      padding: var(--space-md) var(--space-lg);
+      border-top: var(--warm-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      background-color: var(--background);
+    }
+
+    /* Item Detail Modal Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .detail-photo {
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: var(--warm-hairline);
+      aspect-ratio: 4 / 3;
+      background-color: var(--surface-container);
+    }
+    .detail-photo img,
+    .detail-photo svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .detail-seller-box {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      border: var(--warm-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Photo Upload Dropzone */
+    .upload-dropzone {
+      border: 2px dashed var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      padding: var(--space-lg);
+      text-align: center;
+      cursor: pointer;
+      display: grid;
+      justify-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .upload-dropzone:hover,
+    .upload-dropzone.is-dragover {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .upload-preview-card {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+      background-color: var(--background);
+    }
+    .upload-preview-thumb {
+      width: 120px;
+      height: 90px;
+      border-radius: var(--rounded-sm);
+      overflow: hidden;
+      background-color: var(--surface-container);
+    }
+    .upload-preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .form-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Inline Form Feedback Banners */
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .status-banner.is-success {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+    }
+    .status-banner.is-warning {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+      border: 1px solid var(--outline);
+    }
+    .status-banner.is-error {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      border: 1px solid var(--error);
+    }
+
+    /* Verification Modal */
+    .verify-card {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      border: var(--warm-hairline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .code-inbox-demo {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px dashed var(--primary);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Buyer & Seller Chat Modal */
+    .chat-shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 490px;
+      max-height: 74vh;
+    }
+    .chat-sidebar {
+      border-right: var(--warm-hairline);
+      background-color: var(--background);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-thread-btn {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md);
+      border: 0;
+      border-bottom: var(--warm-hairline);
+      background-color: transparent;
+      cursor: pointer;
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .chat-thread-btn:hover { background-color: var(--surface-container); }
+    .chat-thread-btn.is-active { background-color: var(--primary-container); }
+    .chat-thread-meta {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .chat-thread-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .chat-thread-name {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-thread-item {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-thread-preview {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unread-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background-color: var(--surface-container-low);
+    }
+    .chat-item-context {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--warm-hairline);
+      background-color: var(--surface-container);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .chat-context-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .chat-item-thumb {
+      width: 48px;
+      height: 36px;
+      border-radius: var(--rounded-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+      border: var(--warm-hairline);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .msg-bubble {
+      max-width: 78%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      display: grid;
+      gap: 4px;
+    }
+    .msg-bubble.is-me {
+      align-self: flex-end;
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .msg-bubble.is-them {
+      align-self: flex-start;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--warm-hairline);
+    }
+    .msg-time {
+      font-size: 0.7rem;
+      opacity: 0.78;
+      text-align: right;
+    }
+    .meetup-proposal-card {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-quick-bar {
+      padding: var(--space-xs) var(--space-md);
+      border-top: var(--warm-hairline);
+      background-color: var(--background);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .quick-chip {
+      padding: 5px 10px;
+      border-radius: var(--rounded-full);
+      border: var(--warm-hairline);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-chip:hover { background-color: var(--primary-container); }
+    .chat-composer {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--warm-hairline);
+      background-color: var(--surface-container-low);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Toast notice */
+    .toast-region {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 60;
+      display: grid;
+      gap: var(--space-xs);
+      max-width: 340px;
+    }
+    .toast-item {
+      background-color: var(--on-surface);
+      color: var(--on-primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      box-shadow: var(--soft-shadow-raised);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Saved drawer rows */
+    .saved-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+    }
+    .saved-row-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .saved-thumb {
+      width: 64px;
+      height: 48px;
+      border-radius: var(--rounded-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .hero-band { grid-template-columns: 1fr; }
+      .controls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .chat-shell { grid-template-columns: 1fr; max-height: none; }
+      .chat-sidebar { max-height: 190px; border-right: 0; border-bottom: var(--warm-hairline); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm) var(--space-md) var(--space-xl); }
+      .site-header { padding: var(--space-sm) var(--space-md); }
+      .hero-band { padding: var(--space-lg); }
+      .kpi-arch-grid { grid-template-columns: 1fr; }
+      .controls-row { grid-template-columns: 1fr; }
+      .form-two-col { grid-template-columns: 1fr; }
+      .upload-preview-card { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="coffee" width="22" height="22"></i>
+        </div>
+        <div class="brand-text">
+          <h1>SwapCampus</h1>
+          <div class="brand-sub">Verified Student Exchange</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="student-pill" id="header-verify-btn" onclick="openVerifyModal()">
+          <span class="avatar-wrap" id="header-user-avatar"></span>
+          <span class="student-pill-meta">
+            <span class="student-pill-name" id="header-user-name">Maya Lin</span>
+            <span class="verify-chip is-unverified" id="header-verify-chip">Verify .edu ID</span>
+          </span>
+        </button>
+
+        <button type="button" class="btn btn-ghost" onclick="openSavedModal()">
+          <i data-lucide="bookmark" width="16" height="16" aria-hidden="true"></i>
+          <span>Saved</span>
+          <span class="count-pill" id="saved-count-badge">0</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" onclick="openChatModal()">
+          <i data-lucide="message-circle" width="16" height="16" aria-hidden="true"></i>
+          <span>Messages</span>
+          <span class="count-pill" id="unread-count-badge">2</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" onclick="openListModal()">
+          <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+          <span>List an Item</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Hero & Metrics -->
+    <section class="hero-band" aria-labelledby="hero-heading">
+      <div>
+        <div class="eyebrow">
+          <i data-lucide="sparkles" width="14" height="14" aria-hidden="true"></i>
+          <span>Circular Campus Trading · Zero Shipping, Safe On-Campus Meetups</span>
+        </div>
+        <h2 class="hero-title" id="hero-heading">Buy, trade, or pass it on across <em>campus</em>.</h2>
+        <p class="hero-lede">
+          Skip off-campus shipping and semester waste. Trade textbooks, dorm essentials, electronics, and apparel directly with <strong>.edu-verified students</strong> at designated campus pickup hubs.
+        </p>
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-primary" onclick="openListModal()">
+            <i data-lucide="camera" width="16" height="16" aria-hidden="true"></i>
+            <span>Post with Photo Upload</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="openVerifyModal()" id="hero-verify-cta">
+            <i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i>
+            <span>Verify Student Badge</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-arch-grid" aria-label="Campus marketplace summary">
+        <div class="arch-card is-featured">
+          <div class="arch-label">Active Listings</div>
+          <div class="arch-value" id="kpi-active-count">14</div>
+          <div class="arch-note">Live on campus</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-label">Swap &amp; Free</div>
+          <div class="arch-value" id="kpi-swap-count">10</div>
+          <div class="arch-note">Trade-friendly</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-label">Student Savings</div>
+          <div class="arch-value" id="kpi-savings">$1,269</div>
+          <div class="arch-note">vs. new retail</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ornament-rule" aria-hidden="true">◆ Designated Campus Pickup Network ◆</div>
+
+    <!-- Designated Campus Pickup Locations -->
+    <section class="pickup-section" aria-labelledby="pickup-heading">
+      <div class="pickup-header">
+        <div>
+          <h2 id="pickup-heading">Designated Campus Pickup Locations</h2>
+          <div class="pickup-sub">Every handoff takes place at an official well-lit campus exchange hub.</div>
+        </div>
+      </div>
+      <div class="pickup-hub-pills" id="pickup-hub-pills" role="group" aria-label="Filter by designated campus pickup location"></div>
+      <div class="hub-note-banner" id="hub-note-banner">
+        <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+        <span id="hub-note-text">Showing all 5 designated hubs: Female Dormitory 1, Library Plaza, Building 7, Gymnasium, and Male Dormitory 2.</span>
+      </div>
+    </section>
+
+    <!-- Category Strip, Search & Filters -->
+    <section class="filter-panel" aria-label="Browse and search items">
+      <div class="category-strip" id="category-strip" role="group" aria-label="Item categories"></div>
+
+      <div class="controls-row">
+        <div class="field-group">
+          <label class="field-label" for="search-input">Search Marketplace</label>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <i data-lucide="search" width="16" height="16"></i>
+            </span>
+            <input type="search" id="search-input" class="input-control" placeholder="Search textbooks, lamps, swap notes, sellers…" oninput="onSearchChange(this.value)">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="mode-select">Exchange Mode</label>
+          <select id="mode-select" class="select-control" onchange="onModeChange(this.value)">
+            <option value="all">All Modes</option>
+            <option value="sale">For Sale</option>
+            <option value="swap">Swap / Trade</option>
+            <option value="free">Free Swaps</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="pickup-select">Pickup Location</label>
+          <select id="pickup-select" class="select-control" onchange="onPickupSelectChange(this.value)">
+            <option value="all">All Pickup Locations</option>
+            <option value="Female Dormitory 1">Female Dormitory 1</option>
+            <option value="Library Plaza">Library Plaza</option>
+            <option value="Building 7">Building 7</option>
+            <option value="Gymnasium">Gymnasium</option>
+            <option value="Male Dormitory 2">Male Dormitory 2</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sort-select">Sort By</label>
+          <select id="sort-select" class="select-control" onchange="onSortChange(this.value)">
+            <option value="newest">Newest First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="saved">Most Saved</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Listings Grid -->
+    <section aria-labelledby="listings-heading">
+      <div class="listings-header">
+        <div class="listings-title-group">
+          <h2 id="listings-heading">All Campus Listings</h2>
+          <div class="listings-count" id="listings-count-text">Showing 14 items</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-filters-btn" onclick="resetAllFilters()" style="display: none;">
+          <i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i>
+          <span>Reset Filters</span>
+        </button>
+      </div>
+
+      <div class="card-grid" id="listings-grid" style="margin-top: var(--space-md);"></div>
+
+      <div class="empty-state" id="empty-state" style="display: none; margin-top: var(--space-md);">
+        <i data-lucide="package-search" width="36" height="36" aria-hidden="true"></i>
+        <h3>No matching campus listings</h3>
+        <p>Try clearing your search query or switching back to all pickup locations and categories.</p>
+        <button type="button" class="btn btn-primary" onclick="resetAllFilters()">Reset Filters</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>SwapCampus</strong> · Circular Student Exchange supporting SDG 12 Responsible Consumption on Campus.
+      </div>
+      <div>
+        Official Meetup Hubs: Female Dormitory 1 · Library Plaza · Building 7 · Gymnasium · Male Dormitory 2
+      </div>
+    </footer>
+  </main>
+
+  <!-- 1. Item Details Modal -->
+  <div class="modal-overlay" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" onclick="handleBackdropClick(event, 'detail-modal')">
+    <div class="modal-panel is-wide">
+      <div class="modal-header">
+        <h3 id="detail-modal-title">Item Details</h3>
+        <button type="button" class="close-btn" aria-label="Close item details" onclick="closeModal('detail-modal')">
+          <i data-lucide="x" width="18" height="18" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 2. List an Item Modal (with Drag-and-Drop Photo Upload) -->
+  <div class="modal-overlay" id="list-modal" role="dialog" aria-modal="true" aria-labelledby="list-modal-title" onclick="handleBackdropClick(event, 'list-modal')">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="list-modal-title">List an Item on SwapCampus</h3>
+        <button type="button" class="close-btn" aria-label="Close listing form" onclick="closeModal('list-modal')">
+          <i data-lucide="x" width="18" height="18" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="list-item-form" onsubmit="submitNewListing(event)">
+        <div class="modal-body">
+          <div id="list-form-feedback" style="display: none;"></div>
+
+          <div class="field-group">
+            <label class="field-label" for="item-photo-input">Item Photo Upload</label>
+            <input type="file" id="item-photo-input" accept="image/*" style="display: none;" onchange="handlePhotoFileSelect(this.files)">
+            <div class="upload-dropzone" id="photo-dropzone" tabindex="0" role="button" aria-label="Upload item photo by clicking or dragging an image file"
+                 onclick="triggerPhotoFileDialog()"
+                 onkeydown="handleDropzoneKey(event)"
+                 ondragover="handlePhotoDragOver(event)"
+                 ondragleave="handlePhotoDragLeave(event)"
+                 ondrop="handlePhotoDrop(event)">
+              <i data-lucide="image-plus" width="28" height="28" aria-hidden="true"></i>
+              <strong>Drag &amp; drop a photo here, or click to select</strong>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Supports JPG, PNG, WebP · Instant live preview</span>
+            </div>
+            <div class="upload-preview-card" id="photo-preview-card" style="display: none;">
+              <div class="upload-preview-thumb">
+                <img id="photo-preview-img" src="" alt="Uploaded item preview">
+              </div>
+              <div style="display: grid; gap: var(--space-xs);">
+                <strong id="photo-file-name" style="font-size: 0.88rem;">photo.jpg</strong>
+                <span id="photo-file-meta" style="font-size: 0.78rem; color: var(--on-surface-variant);">Ready to publish</span>
+                <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="triggerPhotoFileDialog()">Replace Photo</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="clearUploadedPhoto()">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-title">Item Title</label>
+            <input type="text" id="new-title" class="input-control" required placeholder="e.g., Linear Algebra 6th Edition or Espresso Kettle">
+          </div>
+
+          <div class="form-two-col">
+            <div class="field-group">
+              <label class="field-label" for="new-category">Category</label>
+              <select id="new-category" class="select-control">
+                <option value="Textbooks">Textbooks</option>
+                <option value="Dorm Essentials">Dorm Essentials</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Free Swaps">Free Swaps</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="new-condition">Condition</label>
+              <select id="new-condition" class="select-control">
+                <option value="Brand New">Brand New</option>
+                <option value="Like New" selected>Like New</option>
+                <option value="Gently Used">Gently Used</option>
+                <option value="Well Loved">Well Loved</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-two-col">
+            <div class="field-group">
+              <label class="field-label" for="new-mode">Exchange Mode</label>
+              <select id="new-mode" class="select-control" onchange="onListingModeChange(this.value)">
+                <option value="sale-swap">Sale or Swap</option>
+                <option value="sale">For Sale Only</option>
+                <option value="swap">Trade Only</option>
+                <option value="free">Free Swap</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="new-price">Price (USD)</label>
+              <input type="number" id="new-price" class="input-control" min="0" max="999" value="20">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-swap-note">Looking to Swap For (optional)</label>
+            <input type="text" id="new-swap-note" class="input-control" placeholder="e.g., Desk lamp, tote bag, or hardcover sci-fi novel">
+          </div>
+
+          <div class="form-two-col">
+            <div class="field-group">
+              <label class="field-label" for="new-pickup">Designated Pickup Location</label>
+              <select id="new-pickup" class="select-control" onchange="suggestPickupLandmark(this.value)">
+                <option value="Library Plaza">Library Plaza</option>
+                <option value="Female Dormitory 1">Female Dormitory 1</option>
+                <option value="Building 7">Building 7</option>
+                <option value="Gymnasium">Gymnasium</option>
+                <option value="Male Dormitory 2">Male Dormitory 2</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="new-landmark">Exact Meetup Spot</label>
+              <input type="text" id="new-landmark" class="input-control" value="West Steps Bench &amp; Book Drop">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-description">Item Details &amp; Notes</label>
+            <textarea id="new-description" class="textarea-control" placeholder="Share condition highlights, accessories included, and your preferred campus meetup hours."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('list-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Student Identity Verification Modal -->
+  <div class="modal-overlay" id="verify-modal" role="dialog" aria-modal="true" aria-labelledby="verify-modal-title" onclick="handleBackdropClick(event, 'verify-modal')">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="verify-modal-title">Student Identity Verification (.edu)</h3>
+        <button type="button" class="close-btn" aria-label="Close verification panel" onclick="closeModal('verify-modal')">
+          <i data-lucide="x" width="18" height="18" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="verify-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 4. Buyer & Seller Chat / Messaging Modal -->
+  <div class="modal-overlay" id="chat-modal" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title" onclick="handleBackdropClick(event, 'chat-modal')">
+    <div class="modal-panel is-wide">
+      <div class="modal-header">
+        <h3 id="chat-modal-title">Campus Buyer &amp; Seller Messages</h3>
+        <button type="button" class="close-btn" aria-label="Close messages" onclick="closeModal('chat-modal')">
+          <i data-lucide="x" width="18" height="18" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="chat-shell" id="chat-shell">
+        <aside class="chat-sidebar" id="chat-thread-list" aria-label="Conversations"></aside>
+        <section class="chat-main" aria-label="Active conversation">
+          <div class="chat-item-context" id="chat-item-context"></div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-quick-bar" id="chat-quick-bar">
+            <button type="button" class="quick-chip" onclick="sendQuickMessage(`Hi! Is this item still available?`)">Is this still available?</button>
+            <button type="button" class="quick-chip" onclick="sendQuickMessage(`Can we meet today at 4:30 PM at the pickup hub?`)">Meet today 4:30 PM</button>
+            <button type="button" class="quick-chip" onclick="sendQuickMessage(`Would you be open to a campus swap?`)">Open to swap?</button>
+            <button type="button" class="quick-chip" onclick="proposePickupSlot()">+ Propose Pickup Slot</button>
+          </div>
+          <form class="chat-composer" onsubmit="submitChatMessage(event)">
+            <label for="chat-input" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);">Message text</label>
+            <input type="text" id="chat-input" class="input-control" placeholder="Write a message about condition, price, or pickup time…">
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="send" width="16" height="16" aria-hidden="true"></i>
+              <span>Send</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Saved Items Modal -->
+  <div class="modal-overlay" id="saved-modal" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title" onclick="handleBackdropClick(event, 'saved-modal')">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="saved-modal-title">Saved Campus Items</h3>
+        <button type="button" class="close-btn" aria-label="Close saved items" onclick="closeModal('saved-modal')">
+          <i data-lucide="x" width="18" height="18" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="saved-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <api-shim></api-shim>
+  <script>
+    const PICKUP_HUBS = [
+      {
+        name: `Female Dormitory 1`,
+        landmark: `Main Lobby Lounge & Security Desk`,
+        hours: `Daily 7:00 AM – 10:30 PM · Staffed front desk`
+      },
+      {
+        name: `Library Plaza`,
+        landmark: `West Steps Bench & Book Drop`,
+        hours: `Daily 7:30 AM – 11:00 PM · Floodlit central quad`
+      },
+      {
+        name: `Building 7`,
+        landmark: `Ground Floor Atrium Espresso Kiosk`,
+        hours: `Mon–Sat 8:00 AM – 9:00 PM · Covered academic hub`
+      },
+      {
+        name: `Gymnasium`,
+        landmark: `North Recreation Courtyard & Bike Racks`,
+        hours: `Daily 6:30 AM – 10:00 PM · CCTV-monitored entry`
+      },
+      {
+        name: `Male Dormitory 2`,
+        landmark: `East Courtyard Commons & Parcel Lockers`,
+        hours: `Daily 7:00 AM – 10:30 PM · Well-lit commons`
+      }
+    ];
+
+    const CATEGORY_META = [
+      { key: `All Items`, label: `All Items`, visual: `all` },
+      { key: `Textbooks`, label: `Textbooks`, visual: `textbooks` },
+      { key: `Dorm Essentials`, label: `Dorm Essentials`, visual: `dorm` },
+      { key: `Electronics`, label: `Electronics`, visual: `electronics` },
+      { key: `Clothing`, label: `Clothing`, visual: `clothing` },
+      { key: `Free Swaps`, label: `Free Swaps`, visual: `free` }
+    ];
+
+    const INITIAL_LISTINGS = [
+      {
+        id: `item-1`,
+        title: `Calculus: Early Transcendentals (9th Ed.)`,
+        category: `Textbooks`,
+        condition: `Like New`,
+        mode: `sale-swap`,
+        price: 32,
+        retailPrice: 185,
+        swapNote: `Linear Algebra textbook or ergonomic mouse`,
+        description: `Clean hardcover edition with zero highlighting or torn corners. Ideal for Calc I–III sequences. Happy to inspect pages together at Library Plaza.`,
+        seller: `Liam Carter`,
+        sellerEdu: `lcarter26@campus.edu`,
+        sellerTrades: 11,
+        sellerAvatar: { skin: `#e8bfa2`, hair: `#4a3222`, shirt: `#5f7161`, style: `short`, glasses: true },
+        pickup: `Library Plaza`,
+        landmark: `West Steps Bench & Book Drop`,
+        savedCount: 14,
+        visualKey: `calculus`,
+        createdAt: 14
+      },
+      {
+        id: `item-2`,
+        title: `3.2 cu. ft. Compact Dorm Mini-Fridge`,
+        category: `Dorm Essentials`,
+        condition: `Like New`,
+        mode: `sale`,
+        price: 65,
+        retailPrice: 199,
+        swapNote: ``,
+        description: `Quiet compressor with separate freezer compartment. Deep-cleaned and ready for move-in. Happy to help carry it to your lobby or car.`,
+        seller: `Chloe Alvarez`,
+        sellerEdu: `calvarez25@campus.edu`,
+        sellerTrades: 8,
+        sellerAvatar: { skin: `#d6a382`, hair: `#2c1d16`, shirt: `#9a5b40`, style: `long`, glasses: false },
+        pickup: `Female Dormitory 1`,
+        landmark: `Main Lobby Lounge & Security Desk`,
+        savedCount: 22,
+        visualKey: `fridge`,
+        createdAt: 13
+      },
+      {
+        id: `item-3`,
+        title: `Sony WH-1000XM4 Noise-Canceling Headphones`,
+        category: `Electronics`,
+        condition: `Like New`,
+        mode: `sale`,
+        price: 135,
+        retailPrice: 348,
+        swapNote: ``,
+        description: `Lifesaver for midterms in noisy study halls. Comes with original hard travel case, USB-C cable, and fresh earpads.`,
+        seller: `Devon Brooks`,
+        sellerEdu: `dbrooks27@campus.edu`,
+        sellerTrades: 16,
+        sellerAvatar: { skin: `#8f5e42`, hair: `#1f1713`, shirt: `#4d6073`, style: `curly`, glasses: false },
+        pickup: `Library Plaza`,
+        landmark: `West Steps Bench & Book Drop`,
+        savedCount: 31,
+        visualKey: `headphones`,
+        createdAt: 12
+      },
+      {
+        id: `item-4`,
+        title: `Vintage Campus Crewneck Sweatshirt (Size M)`,
+        category: `Clothing`,
+        condition: `Gently Used`,
+        mode: `sale-swap`,
+        price: 22,
+        retailPrice: 68,
+        swapNote: `Canvas tote bag or Size M flannel`,
+        description: `Heavyweight oatmeal fleece crewneck with stitched collegiate lettering. Freshly laundered, soft interior, zero pilling.`,
+        seller: `Jordan Morales`,
+        sellerEdu: `jmorales26@campus.edu`,
+        sellerTrades: 6,
+        sellerAvatar: { skin: `#cfa07c`, hair: `#2e2018`, shirt: `#7a5338`, style: `wavy`, glasses: false },
+        pickup: `Gymnasium`,
+        landmark: `North Recreation Courtyard & Bike Racks`,
+        savedCount: 9,
+        visualKey: `crewneck`,
+        createdAt: 11
+      },
+      {
+        id: `item-5`,
+        title: `Potted Monstera Cutting + Bamboo Stand`,
+        category: `Free Swaps`,
+        condition: `Brand New`,
+        mode: `free`,
+        price: 0,
+        retailPrice: 36,
+        swapNote: `Free to a good dorm window, or swap a succulent`,
+        description: `Well-rooted indoor Monstera cutting potted in terracotta with a sturdy bamboo stand. Thrives near bright indirect dorm light.`,
+        seller: `Elena Gomez`,
+        sellerEdu: `egomez25@campus.edu`,
+        sellerTrades: 19,
+        sellerAvatar: { skin: `#dfb291`, hair: `#332118`, shirt: `#3d6b56`, style: `bun`, glasses: true },
+        pickup: `Female Dormitory 1`,
+        landmark: `Main Lobby Lounge & Security Desk`,
+        savedCount: 27,
+        visualKey: `monstera`,
+        createdAt: 10
+      },
+      {
+        id: `item-6`,
+        title: `TI-84 Plus CE Graphing Calculator (Mint)`,
+        category: `Electronics`,
+        condition: `Like New`,
+        mode: `sale-swap`,
+        price: 55,
+        retailPrice: 135,
+        swapNote: `Bluetooth speaker or portable SSD`,
+        description: `Backlit color display, holds full charge for weeks. Includes slide cover and charging cable. Approved for engineering exams.`,
+        seller: `Sofia Patel`,
+        sellerEdu: `spatel27@campus.edu`,
+        sellerTrades: 13,
+        sellerAvatar: { skin: `#c28c68`, hair: `#1b1411`, shirt: `#85533e`, style: `long`, glasses: true },
+        pickup: `Building 7`,
+        landmark: `Ground Floor Atrium Espresso Kiosk`,
+        savedCount: 18,
+        visualKey: `calculator`,
+        createdAt: 9
+      },
+      {
+        id: `item-7`,
+        title: `Architect LED Desk Lamp with USB Charging`,
+        category: `Dorm Essentials`,
+        condition: `Brand New`,
+        mode: `sale-swap`,
+        price: 18,
+        retailPrice: 48,
+        swapNote: `French press or desk monitor riser`,
+        description: `Three warm-to-daylight dimming modes with a built-in USB charging base for late-night reading without harsh glare.`,
+        seller: `Ethan Park`,
+        sellerEdu: `epark26@campus.edu`,
+        sellerTrades: 7,
+        sellerAvatar: { skin: `#ebd1bc`, hair: `#201a16`, shirt: `#52443a`, style: `parted`, glasses: false },
+        pickup: `Male Dormitory 2`,
+        landmark: `East Courtyard Commons & Parcel Lockers`,
+        savedCount: 15,
+        visualKey: `lamp`,
+        createdAt: 8
+      },
+      {
+        id: `item-8`,
+        title: `Organic Chemistry + Molecular Model Kit`,
+        category: `Textbooks`,
+        condition: `Gently Used`,
+        mode: `sale-swap`,
+        price: 26,
+        retailPrice: 145,
+        swapNote: `Lab coat (Size S/M) or desk fan`,
+        description: `Complete Orgo companion textbook bundled with 120-piece stereochemistry model kit in original snap case.`,
+        seller: `Priya Nair`,
+        sellerEdu: `pnair25@campus.edu`,
+        sellerTrades: 15,
+        sellerAvatar: { skin: `#b9815d`, hair: `#181210`, shirt: `#6e4736`, style: `braid`, glasses: false },
+        pickup: `Building 7`,
+        landmark: `Ground Floor Atrium Espresso Kiosk`,
+        savedCount: 12,
+        visualKey: `ochem`,
+        createdAt: 7
+      },
+      {
+        id: `item-9`,
+        title: `Logitech MX Keys Mini Wireless Keyboard`,
+        category: `Electronics`,
+        condition: `Brand New`,
+        mode: `swap`,
+        price: 0,
+        retailPrice: 99,
+        swapNote: `iPad aluminum stand, USB-C hub, or mechanical numpad`,
+        description: `Quiet tactile scissor switches with smart backlighting and multi-device Bluetooth pairing. Trade only for study desk gear.`,
+        seller: `Tessa Wu`,
+        sellerEdu: `twu26@campus.edu`,
+        sellerTrades: 9,
+        sellerAvatar: { skin: `#f0d3be`, hair: `#241b17`, shirt: `#3d5c50`, style: `bob`, glasses: true },
+        pickup: `Building 7`,
+        landmark: `Ground Floor Atrium Espresso Kiosk`,
+        savedCount: 20,
+        visualKey: `keyboard`,
+        createdAt: 6
+      },
+      {
+        id: `item-10`,
+        title: `Ceramic Pour-Over Kettle & Thermal Mug Set`,
+        category: `Free Swaps`,
+        condition: `Like New`,
+        mode: `free`,
+        price: 0,
+        retailPrice: 54,
+        swapNote: `Graduating senior pass-along — free to any student!`,
+        description: `Cream matte gooseneck kettle paired with a speckled ceramic thermal mug. Perfect for morning coffee before 8 AM lectures.`,
+        seller: `Hannah Kim`,
+        sellerEdu: `hkim25@campus.edu`,
+        sellerTrades: 21,
+        sellerAvatar: { skin: `#efd0b9`, hair: `#261c17`, shirt: `#8c6137`, style: `long`, glasses: false },
+        pickup: `Female Dormitory 1`,
+        landmark: `Main Lobby Lounge & Security Desk`,
+        savedCount: 34,
+        visualKey: `kettle`,
+        createdAt: 5
+      },
+      {
+        id: `item-11`,
+        title: `Ergonomic Mesh Dorm Study Chair`,
+        category: `Dorm Essentials`,
+        condition: `Gently Used`,
+        mode: `sale`,
+        price: 45,
+        retailPrice: 155,
+        swapNote: ``,
+        description: `Breathable mesh back with adjustable lumbar support and smooth-rolling casters. Fits standard dorm desks cleanly.`,
+        seller: `Marcus Reid`,
+        sellerEdu: `mreid26@campus.edu`,
+        sellerTrades: 10,
+        sellerAvatar: { skin: `#7f5138`, hair: `#1b1512`, shirt: `#5f4b3c`, style: `short`, glasses: true },
+        pickup: `Male Dormitory 2`,
+        landmark: `East Courtyard Commons & Parcel Lockers`,
+        savedCount: 17,
+        visualKey: `chair`,
+        createdAt: 4
+      },
+      {
+        id: `item-12`,
+        title: `Waterproof Campus Rain Shell Jacket (L)`,
+        category: `Clothing`,
+        condition: `Like New`,
+        mode: `sale`,
+        price: 30,
+        retailPrice: 110,
+        swapNote: ``,
+        description: `Packable cobalt-blue shell with sealed seams and helmet-friendly hood. Great for rainy walks across the quad or gym commutes.`,
+        seller: `Ava Thompson`,
+        sellerEdu: `athompson27@campus.edu`,
+        sellerTrades: 5,
+        sellerAvatar: { skin: `#f2ceb6`, hair: `#7a4c2d`, shirt: `#3b5d78`, style: `wavy`, glasses: false },
+        pickup: `Gymnasium`,
+        landmark: `North Recreation Courtyard & Bike Racks`,
+        savedCount: 11,
+        visualKey: `jacket`,
+        createdAt: 3
+      },
+      {
+        id: `item-13`,
+        title: `Intro to Microeconomics Reader + Study Guide`,
+        category: `Free Swaps`,
+        condition: `Gently Used`,
+        mode: `free`,
+        price: 0,
+        retailPrice: 45,
+        swapNote: `Any sci-fi paperback or free pickup`,
+        description: `Annotated course packet with neatly tabbed formula summaries and practice midterm problems.`,
+        seller: `Noah Bennett`,
+        sellerEdu: `nbennett26@campus.edu`,
+        sellerTrades: 12,
+        sellerAvatar: { skin: `#e6bfa4`, hair: `#543a27`, shirt: `#6d432a`, style: `short`, glasses: false },
+        pickup: `Library Plaza`,
+        landmark: `West Steps Bench & Book Drop`,
+        savedCount: 8,
+        visualKey: `econ`,
+        createdAt: 2
+      },
+      {
+        id: `item-14`,
+        title: `Acrylic Desk Organizers + Stationery Bundle`,
+        category: `Free Swaps`,
+        condition: `Like New`,
+        mode: `free`,
+        price: 0,
+        retailPrice: 38,
+        swapNote: `Free move-out bundle`,
+        description: `Clear stackable desk trays bundled with unused grid notebooks, brass binder clips, and warm-toned highlighters.`,
+        seller: `Samir Shah`,
+        sellerEdu: `sshah25@campus.edu`,
+        sellerTrades: 14,
+        sellerAvatar: { skin: `#b67f5a`, hair: `#1f1713`, shirt: `#466153`, style: `parted`, glasses: true },
+        pickup: `Male Dormitory 2`,
+        landmark: `East Courtyard Commons & Parcel Lockers`,
+        savedCount: 16,
+        visualKey: `stationery`,
+        createdAt: 1
+      }
+    ];
+
+    const DEFAULT_THREADS = [
+      {
+        id: `thread-item-1`,
+        itemId: `item-1`,
+        itemTitle: `Calculus: Early Transcendentals (9th Ed.)`,
+        itemPriceLabel: `$32 · Swap OK`,
+        itemPickup: `Library Plaza`,
+        visualKey: `calculus`,
+        sellerName: `Liam Carter`,
+        sellerAvatar: { skin: `#e8bfa2`, hair: `#4a3222`, shirt: `#5f7161`, style: `short`, glasses: true },
+        unread: true,
+        messages: [
+          {
+            sender: `them`,
+            text: `Hi Maya! Thanks for saving Calculus 9th Ed. Still available if you want to check it out before Friday.`,
+            time: `10:18 AM`
+          },
+          {
+            sender: `me`,
+            text: `Awesome! I have a clean Linear Algebra hardcover if you'd like to do a straight swap or cash.`,
+            time: `10:24 AM`
+          },
+          {
+            sender: `them`,
+            text: `Linear Algebra sounds great! Could we meet at Library Plaza (West Steps Bench) around 4:15 PM?`,
+            time: `10:29 AM`,
+            meetupSlot: `Library Plaza · Today 4:15 PM`
+          }
+        ]
+      },
+      {
+        id: `thread-item-5`,
+        itemId: `item-5`,
+        itemTitle: `Potted Monstera Cutting + Bamboo Stand`,
+        itemPriceLabel: `Free Swap`,
+        itemPickup: `Female Dormitory 1`,
+        visualKey: `monstera`,
+        sellerName: `Elena Gomez`,
+        sellerAvatar: { skin: `#dfb291`, hair: `#332118`, shirt: `#3d6b56`, style: `bun`, glasses: true },
+        unread: true,
+        messages: [
+          {
+            sender: `me`,
+            text: `Hi Elena! Is the Monstera cutting still looking for a dorm window?`,
+            time: `Yesterday`
+          },
+          {
+            sender: `them`,
+            text: `Yes! Just watered it this morning. Swing by Female Dormitory 1 main lobby anytime after 2 PM.`,
+            time: `9:05 AM`
+          }
+        ]
+      }
+    ];
+
+    /* Runtime state */
+    let appState = {
+      listings: INITIAL_LISTINGS.slice(),
+      savedIds: [],
+      verification: {
+        verified: false,
+        eduEmail: ``,
+        studentId: ``,
+        classYear: `Class of 2027`,
+        verifiedAt: ``,
+        hasIdPhoto: false
+      },
+      threads: JSON.parse(JSON.stringify(DEFAULT_THREADS)),
+      activeThreadId: `thread-item-1`,
+      filters: {
+        category: `All Items`,
+        mode: `all`,
+        pickup: `all`,
+        search: ``,
+        sort: `newest`
+      }
+    };
+
+    /* Session-only blob URLs for uploaded photos (never stored in setAppState) */
+    const sessionPhotoUrls = {};
+    let pendingUploadBlobUrl = null;
+    let pendingUploadName = ``;
+    let pendingUploadMeta = ``;
+    let pendingIdPhotoBlobUrl = null;
+    let generatedVerifyCode = ``;
+
+    /* -------------------- Realistic Studio-Lit SVG Artworks -------------------- */
+    function renderSellerAvatarSvg(avatar, size) {
+      const s = size || 40;
+      const a = avatar || { skin: `#e4b898`, hair: `#3a261b`, shirt: `#6d432a`, style: `short`, glasses: false };
+      let hairPath = `<path d="M22 36 C22 18, 58 18, 58 36 C56 26, 24 26, 22 36 Z" fill="${a.hair}"/>`;
+      if (a.style === `long`) {
+        hairPath = `<path d="M18 38 C18 15, 62 15, 62 38 L64 64 L54 64 L54 34 C48 27, 32 27, 26 34 L26 64 L16 64 Z" fill="${a.hair}"/>`;
+      } else if (a.style === `bun`) {
+        hairPath = `<circle cx="40" cy="14" r="10" fill="${a.hair}"/><path d="M20 38 C20 17, 60 17, 60 38 C55 26, 25 26, 20 38 Z" fill="${a.hair}"/>`;
+      } else if (a.style === `curly`) {
+        hairPath = `<path d="M19 37 C17 24, 26 14, 40 14 C54 14, 63 24, 61 37 C56 27, 24 27, 19 37 Z" fill="${a.hair}"/><circle cx="24" cy="24" r="6" fill="${a.hair}"/><circle cx="56" cy="24" r="6" fill="${a.hair}"/>`;
+      } else if (a.style === `wavy` || a.style === `bob`) {
+        hairPath = `<path d="M19 39 C19 16, 61 16, 61 39 L62 52 L53 50 L53 33 C47 26, 33 26, 27 33 L27 50 L18 52 Z" fill="${a.hair}"/>`;
+      } else if (a.style === `braid`) {
+        hairPath = `<path d="M20 37 C20 16, 60 16, 60 37 C55 26, 25 26, 20 37 Z" fill="${a.hair}"/><rect x="52" y="38" width="7" height="24" rx="3.5" fill="${a.hair}"/>`;
+      }
+      const glassesMarkup = a.glasses
+        ? `<g stroke="#2a1d15" stroke-width="1.6" fill="none"><circle cx="33" cy="39" r="5"/><circle cx="47" cy="39" r="5"/><line x1="38" y1="39" x2="42" y2="39"/></g>`
+        : ``;
+      return `
+        <svg viewBox="0 0 80 80" width="${s}" height="${s}" aria-hidden="true">
+          <defs>
+            <radialGradient id="avbg-${a.style}" cx="35%" cy="25%" r="75%">
+              <stop offset="0%" stop-color="#f7efe4"/>
+              <stop offset="100%" stop-color="#dfcfbc"/>
+            </radialGradient>
+          </defs>
+          <rect width="80" height="80" fill="url(#avbg-${a.style})"/>
+          <path d="M14 80 C16 61, 26 55, 40 55 C54 55, 64 61, 66 80 Z" fill="${a.shirt}"/>
+          <path d="M33 55 C36 60, 44 60, 47 55" fill="none" stroke="#fff8ef" stroke-width="2" opacity="0.45"/>
+          <rect x="35" y="48" width="10" height="10" rx="4" fill="${a.skin}"/>
+          <ellipse cx="40" cy="38" rx="15" ry="17" fill="${a.skin}"/>
+          ${hairPath}
+          <circle cx="33.5" cy="39" r="1.7" fill="#2a1d15"/>
+          <circle cx="46.5" cy="39" r="1.7" fill="#2a1d15"/>
+          <path d="M35.5 46 Q40 50 44.5 46" fill="none" stroke="#7d4a36" stroke-width="1.8" stroke-linecap="round"/>
+          ${glassesMarkup}
+        </svg>
+      `;
+    }
+
+    function renderCategoryThumbSvg(visual) {
+      const icons = {
+        all: `<rect width="32" height="32" fill="#efe6da"/><circle cx="16" cy="16" r="10" fill="#6d432a"/><rect x="11" y="11" width="10" height="10" rx="2" fill="#f7f2eb"/>`,
+        textbooks: `<rect width="32" height="32" fill="#ede0d0"/><rect x="7" y="8" width="18" height="16" rx="2" fill="#6d432a"/><rect x="9" y="10" width="14" height="12" fill="#faf4ea"/><line x1="12" y1="14" x2="20" y2="14" stroke="#6d432a" stroke-width="1.6"/>`,
+        dorm: `<rect width="32" height="32" fill="#ede0d0"/><path d="M10 23 L16 11 L22 23 Z" fill="#8c6137"/><rect x="14" y="23" width="4" height="3" fill="#2a1d15"/><circle cx="16" cy="10" r="3" fill="#f5d5a7"/>`,
+        electronics: `<rect width="32" height="32" fill="#e6ddd2"/><rect x="7" y="10" width="18" height="12" rx="3" fill="#2a1d15"/><rect x="9" y="12" width="14" height="8" rx="1" fill="#8ab8a8"/>`,
+        clothing: `<rect width="32" height="32" fill="#ede0d0"/><path d="M9 11 L13 9 L19 9 L23 11 L25 16 L21 17 L21 24 L11 24 L11 17 L7 16 Z" fill="#4f6d8a"/>`,
+        free: `<rect width="32" height="32" fill="#e2efe9"/><path d="M16 24 C10 18, 9 11, 16 8 C23 11, 22 18, 16 24 Z" fill="#2c6852"/>`
+      };
+      return `<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">${icons[visual] || icons.all}</svg>`;
+    }
+
+    function renderItemPhotoMarkup(item) {
+      const customUrl = sessionPhotoUrls[item.id];
+      if (customUrl) {
+        return `<img src="${customUrl}" alt="${escapeHtml(item.title)}">`;
+      }
+      const key = item.visualKey || `default`;
+      const uid = item.id.replace(/[^a-zA-Z0-9]/g, ``);
+      let subject = ``;
+
+      if (key === `calculus`) {
+        subject = `
+          <ellipse cx="205" cy="238" rx="125" ry="22" fill="#2a1d15" opacity="0.18" filter="url(#blur-${uid})"/>
+          <g transform="translate(86,58) rotate(-5 110 90)">
+            <rect x="6" y="16" width="210" height="162" rx="6" fill="#d9cbb7"/>
+            <rect x="0" y="0" width="208" height="160" rx="6" fill="#4b3222"/>
+            <rect x="18" y="0" width="186" height="160" rx="4" fill="#6d432a"/>
+            <rect x="26" y="14" width="170" height="132" rx="3" fill="#fffaf2"/>
+            <path d="M36 112 Q85 28 134 95 T188 45" fill="none" stroke="#8c6137" stroke-width="3.5"/>
+            <path d="M36 112 Q85 28 134 95 L134 112 Z" fill="#f1e3d3"/>
+            <line x1="36" y1="112" x2="188" y2="112" stroke="#2a1d15" stroke-width="1.5"/>
+            <text x="38" y="38" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#2a1d15">CALCULUS</text>
+            <text x="38" y="54" font-family="sans-serif" font-size="10" font-weight="600" fill="#6d432a">EARLY TRANSCENDENTALS · 9E</text>
+            <rect x="148" y="18" width="38" height="18" rx="9" fill="#2c6852"/>
+            <text x="167" y="30" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#fff">9TH ED</text>
+          </g>
+          <circle cx="328" cy="202" r="32" fill="#fffaf3" stroke="#d9cbb7" stroke-width="3"/>
+          <circle cx="328" cy="202" r="24" fill="#6d432a"/>
+          <ellipse cx="322" cy="195" rx="8" ry="4" fill="#9c6a46" opacity="0.6"/>
+        `;
+      } else if (key === `fridge`) {
+        subject = `
+          <ellipse cx="202" cy="252" rx="92" ry="18" fill="#2a1d15" opacity="0.2" filter="url(#blur-${uid})"/>
+          <g transform="translate(126,38)">
+            <rect x="0" y="0" width="148" height="210" rx="12" fill="url(#metal-${uid})" stroke="#b8a898" stroke-width="2"/>
+            <line x1="4" y1="68" x2="144" y2="68" stroke="#9b8a79" stroke-width="2.5"/>
+            <rect x="122" y="20" width="8" height="32" rx="4" fill="#6d432a"/>
+            <rect x="122" y="84" width="8" height="48" rx="4" fill="#6d432a"/>
+            <rect x="20" y="92" width="28" height="22" rx="3" fill="#2c6852" opacity="0.85"/>
+            <rect x="26" y="98" width="16" height="4" rx="1" fill="#fff"/>
+            <rect x="16" y="210" width="16" height="8" rx="2" fill="#4e3d33"/>
+            <rect x="116" y="210" width="16" height="8" rx="2" fill="#4e3d33"/>
+          </g>
+        `;
+      } else if (key === `headphones`) {
+        subject = `
+          <ellipse cx="195" cy="235" rx="120" ry="20" fill="#2a1d15" opacity="0.2" filter="url(#blur-${uid})"/>
+          <ellipse cx="272" cy="190" rx="68" ry="46" fill="#4f433c" stroke="#2a1d15" stroke-width="2"/>
+          <ellipse cx="272" cy="186" rx="58" ry="37" fill="none" stroke="#8c6137" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M115 162 C115 72, 238 72, 238 162" fill="none" stroke="#2c2420" stroke-width="18" stroke-linecap="round"/>
+          <path d="M121 155 C121 82, 232 82, 232 155" fill="none" stroke="#5a4c44" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(94,142) rotate(-8)">
+            <ellipse cx="26" cy="40" rx="26" ry="36" fill="#241d19"/>
+            <ellipse cx="32" cy="40" rx="18" ry="28" fill="#3b312b"/>
+            <circle cx="22" cy="24" r="3.5" fill="#c99c6b"/>
+          </g>
+          <g transform="translate(205,142) rotate(8)">
+            <ellipse cx="26" cy="40" rx="26" ry="36" fill="#241d19"/>
+            <ellipse cx="20" cy="40" rx="18" ry="28" fill="#3b312b"/>
+            <circle cx="30" cy="24" r="3.5" fill="#c99c6b"/>
+          </g>
+        `;
+      } else if (key === `crewneck`) {
+        subject = `
+          <ellipse cx="200" cy="245" rx="130" ry="18" fill="#2a1d15" opacity="0.16" filter="url(#blur-${uid})"/>
+          <g transform="translate(65,36)">
+            <path d="M72 28 L108 16 C122 30, 148 30, 162 16 L198 28 L250 84 L222 108 L194 78 L194 206 L76 206 L76 78 L48 108 L20 84 Z" fill="#e6dac8" stroke="#c2b098" stroke-width="2"/>
+            <path d="M108 16 C122 36, 148 36, 162 16" fill="none" stroke="#b39c82" stroke-width="7"/>
+            <rect x="76" y="192" width="118" height="14" fill="#d6c6b0"/>
+            <text x="135" y="92" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#6d432a">CAMPUS</text>
+            <text x="135" y="114" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="#2c6852">EST. 1924</text>
+          </g>
+        `;
+      } else if (key === `monstera`) {
+        subject = `
+          <ellipse cx="200" cy="252" rx="76" ry="16" fill="#2a1d15" opacity="0.18" filter="url(#blur-${uid})"/>
+          <line x1="162" y1="196" x2="178" y2="250" stroke="#b58952" stroke-width="7" stroke-linecap="round"/>
+          <line x1="238" y1="196" x2="222" y2="250" stroke="#b58952" stroke-width="7" stroke-linecap="round"/>
+          <line x1="168" y1="226" x2="232" y2="226" stroke="#9c703b" stroke-width="6" stroke-linecap="round"/>
+          <path d="M154 148 L246 148 L234 218 L166 218 Z" fill="#b8603a"/>
+          <rect x="148" y="138" width="104" height="14" rx="4" fill="#c96e46"/>
+          <path d="M196 140 Q176 96 140 82" fill="none" stroke="#2c6852" stroke-width="5"/>
+          <path d="M204 140 Q222 90 256 76" fill="none" stroke="#2c6852" stroke-width="5"/>
+          <path d="M200 140 L200 66" fill="none" stroke="#245945" stroke-width="5"/>
+          <path d="M140 82 C108 66, 98 106, 134 116 C158 122, 162 96, 140 82 Z" fill="#3a7d61"/>
+          <path d="M256 76 C288 60, 298 102, 260 112 C236 118, 234 90, 256 76 Z" fill="#2f6e54"/>
+          <path d="M200 32 C164 38, 160 88, 200 94 C240 88, 236 38, 200 32 Z" fill="#468e70"/>
+        `;
+      } else if (key === `calculator`) {
+        subject = `
+          <ellipse cx="204" cy="242" rx="95" ry="18" fill="#2a1d15" opacity="0.2" filter="url(#blur-${uid})"/>
+          <g transform="translate(132,34) rotate(5 68 110)">
+            <rect x="0" y="0" width="136" height="218" rx="14" fill="#63b5a3" stroke="#3f8576" stroke-width="2"/>
+            <rect x="14" y="14" width="108" height="62" rx="6" fill="#1e2824"/>
+            <rect x="20" y="20" width="96" height="50" rx="3" fill="#2e3f38"/>
+            <path d="M24 55 Q48 24 72 48 T112 32" fill="none" stroke="#8de0c6" stroke-width="2.2"/>
+            <line x1="20" y1="45" x2="116" y2="45" stroke="#53786a" stroke-width="1"/>
+            <g fill="#f7f2eb">
+              <rect x="18" y="92" width="18" height="11" rx="3"/><rect x="44" y="92" width="18" height="11" rx="3"/>
+              <rect x="70" y="92" width="18" height="11" rx="3"/><rect x="96" y="92" width="18" height="11" rx="3"/>
+              <rect x="18" y="114" width="20" height="14" rx="3"/><rect x="45" y="114" width="20" height="14" rx="3"/><rect x="72" y="114" width="20" height="14" rx="3"/>
+              <rect x="18" y="136" width="20" height="14" rx="3"/><rect x="45" y="136" width="20" height="14" rx="3"/><rect x="72" y="136" width="20" height="14" rx="3"/>
+              <rect x="18" y="158" width="20" height="14" rx="3"/><rect x="45" y="158" width="20" height="14" rx="3"/><rect x="72" y="158" width="20" height="14" rx="3"/>
+              <rect x="18" y="180" width="20" height="14" rx="3"/><rect x="45" y="180" width="20" height="14" rx="3"/><rect x="72" y="180" width="20" height="14" rx="3"/>
+            </g>
+            <rect x="99" y="114" width="18" height="80" rx="4" fill="#2b4540"/>
+          </g>
+        `;
+      } else if (key === `lamp`) {
+        subject = `
+          <ellipse cx="205" cy="248" rx="115" ry="20" fill="#2a1d15" opacity="0.2" filter="url(#blur-${uid})"/>
+          <polygon points="242,84 135,248 335,248" fill="url(#warmglow-${uid})" opacity="0.55"/>
+          <ellipse cx="140" cy="238" rx="46" ry="11" fill="#2b211b"/>
+          <rect x="132" y="224" width="16" height="14" rx="3" fill="#4a392e"/>
+          <line x1="140" y1="224" x2="108" y2="128" stroke="#2b211b" stroke-width="8" stroke-linecap="round"/>
+          <line x1="108" y1="128" x2="218" y2="66" stroke="#3c2d24" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="108" cy="128" r="8" fill="#8c6137"/>
+          <path d="M204 54 L274 72 L262 96 L198 76 Z" fill="#2b211b"/>
+          <ellipse cx="234" cy="84" rx="28" ry="6" fill="#ffdf9e"/>
+        `;
+      } else if (key === `ochem`) {
+        subject = `
+          <ellipse cx="200" cy="244" rx="135" ry="20" fill="#2a1d15" opacity="0.18" filter="url(#blur-${uid})"/>
+          <rect x="52" y="76" width="150" height="162" rx="6" fill="#2c6852"/>
+          <rect x="64" y="88" width="126" height="138" rx="3" fill="#fffaf2"/>
+          <text x="76" y="118" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#2a1d15">ORGANIC</text>
+          <text x="76" y="136" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#2c6852">CHEMISTRY</text>
+          <polygon points="126,154 150,168 150,196 126,210 102,196 102,168" fill="none" stroke="#6d432a" stroke-width="2.5"/>
+          <circle cx="126" cy="182" r="14" fill="none" stroke="#6d432a" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <g transform="translate(226,84)">
+            <line x1="48" y1="68" x2="96" y2="38" stroke="#d1c3b2" stroke-width="7" stroke-linecap="round"/>
+            <line x1="48" y1="68" x2="96" y2="108" stroke="#d1c3b2" stroke-width="7" stroke-linecap="round"/>
+            <line x1="48" y1="68" x2="12" y2="42" stroke="#d1c3b2" stroke-width="7" stroke-linecap="round"/>
+            <line x1="48" y1="68" x2="36" y2="120" stroke="#d1c3b2" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="48" cy="68" r="22" fill="#2a2421"/>
+            <circle cx="42" cy="61" r="6" fill="#6b5e57" opacity="0.6"/>
+            <circle cx="98" cy="38" r="16" fill="#b84a24"/>
+            <circle cx="98" cy="108" r="15" fill="#fffaf2" stroke="#b8a898" stroke-width="2"/>
+            <circle cx="12" cy="42" r="14" fill="#fffaf2" stroke="#b8a898" stroke-width="2"/>
+            <circle cx="36" cy="122" r="16" fill="#3a668a"/>
+          </g>
+        `;
+      } else if (key === `keyboard`) {
+        subject = `
+          <ellipse cx="200" cy="236" rx="145" ry="20" fill="#2a1d15" opacity="0.2" filter="url(#blur-${uid})"/>
+          <rect x="40" y="92" width="320" height="128" rx="14" fill="#d9d1c7" stroke="#b2a596" stroke-width="2"/>
+          <rect x="52" y="104" width="296" height="104" rx="8" fill="#efe9e0"/>
+          <g fill="#362e29">
+            <rect x="60" y="112" width="20" height="16" rx="3"/><rect x="84" y="112" width="20" height="16" rx="3"/>
+            <rect x="108" y="112" width="20" height="16" rx="3"/><rect x="132" y="112" width="20" height="16" rx="3"/>
+            <rect x="156" y="112" width="20" height="16" rx="3"/><rect x="180" y="112" width="20" height="16" rx="3"/>
+            <rect x="204" y="112" width="20" height="16" rx="3"/><rect x="228" y="112" width="20" height="16" rx="3"/>
+            <rect x="252" y="112" width="20" height="16" rx="3"/><rect x="276" y="112" width="20" height="16" rx="3"/>
+            <rect x="300" y="112" width="38" height="16" rx="3"/>
+            <rect x="60" y="134" width="28" height="16" rx="3"/><rect x="92" y="134" width="20" height="16" rx="3"/>
+            <rect x="116" y="134" width="20" height="16" rx="3"/><rect x="140" y="134" width="20" height="16" rx="3"/>
+            <rect x="164" y="134" width="20" height="16" rx="3"/><rect x="188" y="134" width="20" height="16" rx="3"/>
+            <rect x="212" y="134" width="20" height="16" rx="3"/><rect x="236" y="134" width="20" height="16" rx="3"/>
+            <rect x="260" y="134" width="20" height="16" rx="3"/><rect x="284" y="134" width="54" height="16" rx="3"/>
+            <rect x="60" y="156" width="38" height="16" rx="3"/><rect x="102" y="156" width="20" height="16" rx="3"/>
+            <rect x="126" y="156" width="20" height="16" rx="3"/><rect x="150" y="156" width="20" height="16" rx="3"/>
+            <rect x="174" y="156" width="20" height="16" rx="3"/><rect x="198" y="156" width="20" height="16" rx="3"/>
+            <rect x="222" y="156" width="20" height="16" rx="3"/><rect x="246" y="156" width="20" height="16" rx="3"/>
+            <rect x="270" y="156" width="68" height="16" rx="3"/>
+            <rect x="60" y="178" width="26" height="16" rx="3"/><rect x="90" y="178" width="26" height="16" rx="3"/>
+            <rect x="120" y="178" width="126" height="16" rx="3"/>
+            <rect x="250" y="178" width="26" height="16" rx="3"/><rect x="280" y="178" width="58" height="16" rx="3"/>
+          </g>
+        `;
+      } else if (key === `kettle`) {
+        subject = `
+          <ellipse cx="200" cy="244" rx="135" ry="20" fill="#2a1d15" opacity="0.18" filter="url(#blur-${uid})"/>
+          <rect x="52" y="218" width="296" height="18" rx="6" fill="#a87b4e"/>
+          <path d="M128 190 C102 186, 86 138, 72 114" fill="none" stroke="#fff9ef" stroke-width="11" stroke-linecap="round"/>
+          <path d="M122 106 L198 106 L212 218 L108 218 Z" fill="#fffaf2" stroke="#d5c6b3" stroke-width="2"/>
+          <path d="M204 128 C236 128, 236 184, 210 190" fill="none" stroke="#6d432a" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="160" cy="106" rx="38" ry="8" fill="#efe6da" stroke="#d5c6b3" stroke-width="2"/>
+          <circle cx="160" cy="96" r="8" fill="#6d432a"/>
+          <rect x="258" y="142" width="62" height="76" rx="8" fill="#f2e6d8" stroke="#cbb8a2" stroke-width="2"/>
+          <path d="M320 156 C338 156, 338 194, 320 194" fill="none" stroke="#f2e6d8" stroke-width="8" stroke-linecap="round"/>
+          <path d="M276 118 Q282 104 274 92 M296 120 Q302 104 294 90" fill="none" stroke="#8c6137" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+        `;
+      } else if (key === `chair`) {
+        subject = `
+          <ellipse cx="200" cy="256" rx="88" ry="15" fill="#2a1d15" opacity="0.2" filter="url(#blur-${uid})"/>
+          <line x1="200" y1="184" x2="200" y2="234" stroke="#4e433c" stroke-width="10"/>
+          <line x1="200" y1="234" x2="140" y2="250" stroke="#4e433c" stroke-width="7" stroke-linecap="round"/>
+          <line x1="200" y1="234" x2="260" y2="250" stroke="#4e433c" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="140" cy="254" r="6" fill="#2a1d15"/><circle cx="260" cy="254" r="6" fill="#2a1d15"/>
+          <rect x="148" y="42" width="104" height="114" rx="22" fill="#3a322d"/>
+          <rect x="158" y="52" width="84" height="94" rx="16" fill="#594e47"/>
+          <ellipse cx="200" cy="176" rx="64" ry="18" fill="#2f2723"/>
+          <path d="M138 144 L138 176 M262 144 L262 176" stroke="#2a1d15" stroke-width="8" stroke-linecap="round"/>
+        `;
+      } else if (key === `jacket`) {
+        subject = `
+          <ellipse cx="200" cy="252" rx="96" ry="15" fill="#2a1d15" opacity="0.16" filter="url(#blur-${uid})"/>
+          <path d="M196 34 C196 22, 208 22, 208 32" fill="none" stroke="#8c6137" stroke-width="4" stroke-linecap="round"/>
+          <path d="M150 56 L200 40 L250 56" fill="none" stroke="#9e6d3e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M148 56 L176 46 C188 58, 212 58, 224 46 L252 56 L292 162 L262 174 L244 108 L244 236 L156 236 L156 108 L138 174 L108 162 Z" fill="#2f5a86" stroke="#1e3d5c" stroke-width="2"/>
+          <line x1="200" y1="54" x2="200" y2="236" stroke="#1c354f" stroke-width="3"/>
+          <path d="M174 46 C182 22, 218 22, 226 46" fill="#25496d"/>
+        `;
+      } else if (key === `econ`) {
+        subject = `
+          <ellipse cx="200" cy="242" rx="125" ry="18" fill="#2a1d15" opacity="0.18" filter="url(#blur-${uid})"/>
+          <rect x="86" y="54" width="228" height="174" rx="8" fill="#fffaf2" stroke="#cbb8a2" stroke-width="2"/>
+          <line x1="126" y1="86" x2="126" y2="202" stroke="#2a1d15" stroke-width="2.5"/>
+          <line x1="126" y1="202" x2="278" y2="202" stroke="#2a1d15" stroke-width="2.5"/>
+          <line x1="140" y1="100" x2="262" y2="188" stroke="#6d432a" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="140" y1="188" x2="262" y2="100" stroke="#2c6852" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="201" cy="144" r="6" fill="#b84a24"/>
+          <rect x="220" y="50" width="44" height="16" rx="3" fill="#e6b85c"/>
+        `;
+      } else if (key === `stationery`) {
+        subject = `
+          <ellipse cx="200" cy="242" rx="128" ry="18" fill="#2a1d15" opacity="0.16" filter="url(#blur-${uid})"/>
+          <rect x="82" y="92" width="236" height="132" rx="10" fill="#f7f9f8" stroke="#b6c6c4" stroke-width="3" opacity="0.88"/>
+          <rect x="104" y="56" width="66" height="96" rx="6" fill="#e9f0ee" stroke="#9eb3b0" stroke-width="2"/>
+          <line x1="124" y1="36" x2="132" y2="106" stroke="#8c6137" stroke-width="7" stroke-linecap="round"/>
+          <line x1="146" y1="42" x2="148" y2="106" stroke="#2c6852" stroke-width="7" stroke-linecap="round"/>
+          <rect x="192" y="108" width="102" height="72" rx="4" fill="#d9b68c"/>
+          <rect x="200" y="116" width="86" height="56" rx="3" fill="#fffaf2"/>
+          <rect x="210" y="132" width="46" height="28" rx="3" fill="#f5d5a7"/>
+        `;
+      } else {
+        subject = `
+          <ellipse cx="200" cy="242" rx="108" ry="18" fill="#2a1d15" opacity="0.16" filter="url(#blur-${uid})"/>
+          <rect x="115" y="76" width="170" height="148" rx="14" fill="#6d432a"/>
+          <rect x="129" y="90" width="142" height="120" rx="8" fill="#fffaf2"/>
+          <circle cx="200" cy="144" r="34" fill="#f1e3d3"/>
+          <path d="M188 144 L198 154 L216 134" fill="none" stroke="#2c6852" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="bg-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f7efe3"/>
+              <stop offset="62%" stop-color="#ecdecb"/>
+              <stop offset="100%" stop-color="#dec9b0"/>
+            </linearGradient>
+            <linearGradient id="metal-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d8d2cb"/>
+              <stop offset="35%" stop-color="#f5f1eb"/>
+              <stop offset="100%" stop-color="#bfb5aa"/>
+            </linearGradient>
+            <linearGradient id="warmglow-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffe5a3" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#ffe5a3" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="blur-${uid}" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6"/>
+            </filter>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg-${uid})"/>
+          <rect x="0" y="218" width="400" height="82" fill="#d9c4aa" opacity="0.55"/>
+          <circle cx="52" cy="48" r="24" fill="#fffaf2" opacity="0.4"/>
+          <circle cx="350" cy="56" r="34" fill="#fffaf2" opacity="0.32"/>
+          ${subject}
+        </svg>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function showToast(msg) {
+      const region = document.getElementById(`toast-region`);
+      if (!region) return;
+      const el = document.createElement(`div`);
+      el.className = `toast-item`;
+      el.textContent = msg;
+      region.appendChild(el);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 3200);
+    }
+
+    /* -------------------- Persistence via notebookAppApi -------------------- */
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      const customListings = appState.listings
+        .filter(function (it) { return it.isCustom === true; })
+        .map(function (it) {
+          return {
+            id: it.id,
+            title: it.title,
+            category: it.category,
+            condition: it.condition,
+            mode: it.mode,
+            price: it.price,
+            retailPrice: it.retailPrice,
+            swapNote: it.swapNote,
+            description: it.description,
+            seller: it.seller,
+            sellerEdu: it.sellerEdu,
+            sellerTrades: it.sellerTrades,
+            sellerAvatar: it.sellerAvatar,
+            pickup: it.pickup,
+            landmark: it.landmark,
+            savedCount: it.savedCount,
+            visualKey: it.visualKey,
+            createdAt: it.createdAt,
+            isCustom: true
+          };
+        });
+
+      const cleanVerification = {
+        verified: Boolean(appState.verification.verified),
+        eduEmail: appState.verification.eduEmail || ``,
+        studentId: appState.verification.studentId || ``,
+        classYear: appState.verification.classYear || `Class of 2027`,
+        verifiedAt: appState.verification.verifiedAt || ``
+      };
+
+      try {
+        await window.notebookAppApi.setAppState({
+          savedIds: appState.savedIds,
+          verification: cleanVerification,
+          customListings: customListings,
+          threads: appState.threads,
+          activeThreadId: appState.activeThreadId
+        });
+      } catch (err) {
+        console.warn(`Unable to persist state:`, err);
+      }
+    }
+
+    async function hydrateState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== `function`) return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved) return;
+        if (Array.isArray(saved.savedIds)) appState.savedIds = saved.savedIds;
+        if (saved.verification && typeof saved.verification === `object`) {
+          appState.verification = Object.assign({}, appState.verification, saved.verification);
+        }
+        if (Array.isArray(saved.customListings) && saved.customListings.length > 0) {
+          appState.listings = saved.customListings.concat(INITIAL_LISTINGS);
+        }
+        if (Array.isArray(saved.threads) && saved.threads.length > 0) {
+          appState.threads = saved.threads;
+        }
+        if (saved.activeThreadId) {
+          appState.activeThreadId = saved.activeThreadId;
+        }
+      } catch (err) {
+        console.warn(`Unable to restore state:`, err);
+      }
+    }
+
+    /* -------------------- Renderers -------------------- */
+    function formatPriceLabel(item) {
+      if (item.mode === `free` || (item.price === 0 && item.mode !== `swap`)) {
+        return `Free Swap`;
+      }
+      if (item.mode === `swap` || item.price === 0) {
+        return `$0 · Trade Only`;
+      }
+      return `$` + item.price;
+    }
+
+    function renderHeaderUser() {
+      const avEl = document.getElementById(`header-user-avatar`);
+      const chipEl = document.getElementById(`header-verify-chip`);
+      const heroCta = document.getElementById(`hero-verify-cta`);
+      if (avEl) {
+        avEl.innerHTML = renderSellerAvatarSvg({ skin: `#efd0b9`, hair: `#241b17`, shirt: `#6d432a`, style: `bob`, glasses: true }, 34);
+      }
+      if (chipEl) {
+        if (appState.verification.verified) {
+          chipEl.className = `verify-chip is-verified`;
+          chipEl.innerHTML = `<i data-lucide="badge-check" width="13" height="13" aria-hidden="true"></i><span>Verified .edu</span>`;
+        } else {
+          chipEl.className = `verify-chip is-unverified`;
+          chipEl.innerHTML = `<i data-lucide="shield-alert" width="13" height="13" aria-hidden="true"></i><span>Verify .edu ID</span>`;
+        }
+      }
+      if (heroCta) {
+        heroCta.innerHTML = appState.verification.verified
+          ? `<i data-lucide="badge-check" width="16" height="16" aria-hidden="true"></i><span>.edu Verified Student</span>`
+          : `<i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i><span>Verify Student Badge</span>`;
+      }
+    }
+
+    function renderKpis() {
+      const activeEl = document.getElementById(`kpi-active-count`);
+      const swapEl = document.getElementById(`kpi-swap-count`);
+      const savEl = document.getElementById(`kpi-savings`);
+      const total = appState.listings.length;
+      const swapFriendly = appState.listings.filter(function (it) {
+        return it.mode === `swap` || it.mode === `sale-swap` || it.mode === `free`;
+      }).length;
+      const savings = appState.listings.reduce(function (sum, it) {
+        const retail = Number(it.retailPrice) || Number(it.price) * 2;
+        return sum + Math.max(0, retail - (Number(it.price) || 0));
+      }, 0);
+
+      if (activeEl) activeEl.textContent = String(total);
+      if (swapEl) swapEl.textContent = String(swapFriendly);
+      if (savEl) savEl.textContent = `$` + savings.toLocaleString(`en-US`);
+
+      const savedBadge = document.getElementById(`saved-count-badge`);
+      if (savedBadge) savedBadge.textContent = String(appState.savedIds.length);
+
+      const unreadCount = appState.threads.filter(function (t) { return t.unread; }).length;
+      const unreadBadge = document.getElementById(`unread-count-badge`);
+      if (unreadBadge) {
+        unreadBadge.textContent = String(unreadCount);
+        unreadBadge.style.display = unreadCount > 0 ? `inline-flex` : `none`;
+      }
+    }
+
+    function renderPickupHubs() {
+      const wrap = document.getElementById(`pickup-hub-pills`);
+      const noteEl = document.getElementById(`hub-note-text`);
+      if (!wrap) return;
+
+      const allCount = appState.listings.length;
+      let html = `<button type="button" class="hub-pill ${appState.filters.pickup === `all` ? `is-active` : ``}" onclick="setPickupFilter('all')">
+        <i data-lucide="compass" width="15" height="15" aria-hidden="true"></i>
+        <span>All Pickup Hubs</span>
+        <span class="hub-count">${allCount}</span>
+      </button>`;
+
+      PICKUP_HUBS.forEach(function (hub) {
+        const count = appState.listings.filter(function (it) { return it.pickup === hub.name; }).length;
+        const active = appState.filters.pickup === hub.name;
+        html += `<button type="button" class="hub-pill ${active ? `is-active` : ``}" onclick="setPickupFilter('${hub.name}')">
+          <i data-lucide="map-pin" width="15" height="15" aria-hidden="true"></i>
+          <span>${escapeHtml(hub.name)}</span>
+          <span class="hub-count">${count}</span>
+        </button>`;
+      });
+
+      wrap.innerHTML = html;
+
+      if (noteEl) {
+        if (appState.filters.pickup === `all`) {
+          noteEl.textContent = `Showing all 5 designated hubs: Female Dormitory 1, Library Plaza, Building 7, Gymnasium, and Male Dormitory 2.`;
+        } else {
+          const found = PICKUP_HUBS.find(function (h) { return h.name === appState.filters.pickup; });
+          if (found) {
+            noteEl.textContent = `${found.name} · ${found.landmark} · ${found.hours}`;
+          }
+        }
+      }
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById(`category-strip`);
+      if (!wrap) return;
+      let html = ``;
+      CATEGORY_META.forEach(function (cat) {
+        const count = cat.key === `All Items`
+          ? appState.listings.length
+          : appState.listings.filter(function (it) { return it.category === cat.key; }).length;
+        const active = appState.filters.category === cat.key;
+        html += `<button type="button" class="cat-pill ${active ? `is-active` : ``}" onclick="setCategoryFilter('${cat.key}')">
+          <span class="cat-thumb">${renderCategoryThumbSvg(cat.visual)}</span>
+          <span>${escapeHtml(cat.label)}</span>
+          <span class="cat-count">${count}</span>
+        </button>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    function getFilteredListings() {
+      const f = appState.filters;
+      const q = f.search.trim().toLowerCase();
+      let list = appState.listings.filter(function (it) {
+        if (f.category !== `All Items` && it.category !== f.category) return false;
+        if (f.pickup !== `all` && it.pickup !== f.pickup) return false;
+        if (f.mode === `sale` && it.mode !== `sale` && it.mode !== `sale-swap`) return false;
+        if (f.mode === `swap` && it.mode !== `swap` && it.mode !== `sale-swap`) return false;
+        if (f.mode === `free` && it.mode !== `free`) return false;
+        if (q) {
+          const hay = `${it.title} ${it.category} ${it.swapNote} ${it.description} ${it.seller} ${it.pickup}`.toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      list = list.slice();
+      if (f.sort === `newest`) {
+        list.sort(function (a, b) { return b.createdAt - a.createdAt; });
+      } else if (f.sort === `price-asc`) {
+        list.sort(function (a, b) { return a.price - b.price; });
+      } else if (f.sort === `price-desc`) {
+        list.sort(function (a, b) { return b.price - a.price; });
+      } else if (f.sort === `saved`) {
+        list.sort(function (a, b) { return b.savedCount - a.savedCount; });
+      }
+      return list;
+    }
+
+    function renderListings() {
+      const grid = document.getElementById(`listings-grid`);
+      const emptyEl = document.getElementById(`empty-state`);
+      const countText = document.getElementById(`listings-count-text`);
+      const clearBtn = document.getElementById(`clear-filters-btn`);
+      if (!grid) return;
+
+      const items = getFilteredListings();
+      const hasActiveFilters = appState.filters.category !== `All Items` ||
+        appState.filters.mode !== `all` ||
+        appState.filters.pickup !== `all` ||
+        appState.filters.search.trim() !== ``;
+
+      if (clearBtn) clearBtn.style.display = hasActiveFilters ? `inline-flex` : `none`;
+      if (countText) countText.textContent = `Showing ${items.length} ${items.length === 1 ? `item` : `items`}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = ``;
+        if (emptyEl) emptyEl.style.display = `grid`;
+        return;
+      }
+      if (emptyEl) emptyEl.style.display = `none`;
+
+      let html = ``;
+      items.forEach(function (item) {
+        const isSaved = appState.savedIds.indexOf(item.id) !== -1;
+        const priceLabel = formatPriceLabel(item);
+        const isFree = item.mode === `free`;
+        const showSwapTag = item.mode === `sale-swap`;
+        const noteText = item.swapNote
+          ? `Swap note: ` + item.swapNote
+          : item.description;
+        const sellerIsVerified = item.seller === `Maya Lin` ? appState.verification.verified : true;
+
+        html += `
+          <article class="item-card">
+            <div class="item-media" onclick="openDetailModal('${item.id}')">
+              ${renderItemPhotoMarkup(item)}
+              <div class="media-top-badges">
+                <span class="condition-badge">${escapeHtml(item.condition)}</span>
+                <button type="button" class="save-icon-btn ${isSaved ? `is-saved` : ``}" aria-label="${isSaved ? `Remove from saved` : `Save item`}" onclick="toggleSaveItem(event, '${item.id}')">
+                  <i data-lucide="bookmark" width="16" height="16" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="media-bottom-price">
+                <span class="price-tag ${isFree ? `is-free` : ``}">${escapeHtml(priceLabel)}</span>
+                ${showSwapTag ? `<span class="swap-badge">Swap OK</span>` : ``}
+              </div>
+            </div>
+
+            <div class="item-body">
+              <h3 class="item-title" onclick="openDetailModal('${item.id}')">${escapeHtml(item.title)}</h3>
+              <p class="item-note">${escapeHtml(noteText)}</p>
+              <div class="pickup-badge-row">
+                <span class="pickup-chip">
+                  <i data-lucide="map-pin" width="13" height="13" aria-hidden="true"></i>
+                  <span>${escapeHtml(item.pickup)}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="item-footer">
+              <div class="seller-mini">
+                <span class="seller-avatar">${renderSellerAvatarSvg(item.sellerAvatar, 30)}</span>
+                <span class="seller-meta">
+                  <span class="seller-name">${escapeHtml(item.seller)}</span>
+                  <span class="seller-verified ${sellerIsVerified ? `` : `is-pending`}">
+                    <i data-lucide="${sellerIsVerified ? `badge-check` : `shield-alert`}" width="12" height="12" aria-hidden="true"></i>
+                    <span>${sellerIsVerified ? `.edu Verified` : `Pending .edu`}</span>
+                  </span>
+                </span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="startChatForItem('${item.id}')">
+                  <i data-lucide="message-square" width="13" height="13" aria-hidden="true"></i>
+                  <span>Chat</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+
+      grid.innerHTML = html;
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderHeaderUser();
+      renderKpis();
+      renderPickupHubs();
+      renderCategories();
+      renderListings();
+      refreshIcons();
+    }
+
+    /* -------------------- Filter & Sort Handlers -------------------- */
+    function setCategoryFilter(cat) {
+      appState.filters.category = cat;
+      renderCategories();
+      renderListings();
+    }
+
+    function setPickupFilter(hubName) {
+      appState.filters.pickup = hubName;
+      const select = document.getElementById(`pickup-select`);
+      if (select) select.value = hubName;
+      renderPickupHubs();
+      renderListings();
+    }
+
+    function onPickupSelectChange(val) {
+      appState.filters.pickup = val;
+      renderPickupHubs();
+      renderListings();
+    }
+
+    function onModeChange(val) {
+      appState.filters.mode = val;
+      renderListings();
+    }
+
+    function onSortChange(val) {
+      appState.filters.sort = val;
+      renderListings();
+    }
+
+    function onSearchChange(val) {
+      appState.filters.search = val;
+      renderListings();
+    }
+
+    function resetAllFilters() {
+      appState.filters = {
+        category: `All Items`,
+        mode: `all`,
+        pickup: `all`,
+        search: ``,
+        sort: `newest`
+      };
+      const s = document.getElementById(`search-input`);
+      const m = document.getElementById(`mode-select`);
+      const p = document.getElementById(`pickup-select`);
+      const sort = document.getElementById(`sort-select`);
+      if (s) s.value = ``;
+      if (m) m.value = `all`;
+      if (p) p.value = `all`;
+      if (sort) sort.value = `newest`;
+      renderPickupHubs();
+      renderCategories();
+      renderListings();
+    }
+
+    /* -------------------- Save / Bookmark -------------------- */
+    function toggleSaveItem(event, itemId) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      const idx = appState.savedIds.indexOf(itemId);
+      const item = appState.listings.find(function (it) { return it.id === itemId; });
+      if (idx === -1) {
+        appState.savedIds.push(itemId);
+        if (item) item.savedCount += 1;
+        showToast(`Saved "${item ? item.title : `item`}" to your list`);
+      } else {
+        appState.savedIds.splice(idx, 1);
+        if (item && item.savedCount > 0) item.savedCount -= 1;
+        showToast(`Removed from saved items`);
+      }
+      renderKpis();
+      renderListings();
+      persistState();
+    }
+
+    /* -------------------- Modal Helpers -------------------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add(`is-open`);
+      refreshIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove(`is-open`);
+    }
+
+    function handleBackdropClick(event, id) {
+      if (event.target && event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    document.addEventListener(`keydown`, function (e) {
+      if (e.key === `Escape`) {
+        [`detail-modal`, `list-modal`, `verify-modal`, `chat-modal`, `saved-modal`].forEach(closeModal);
+      }
+    });
+
+    /* -------------------- 1. Item Details Modal -------------------- */
+    function openDetailModal(itemId) {
+      const item = appState.listings.find(function (it) { return it.id === itemId; });
+      const body = document.getElementById(`detail-modal-body`);
+      const titleEl = document.getElementById(`detail-modal-title`);
+      if (!item || !body) return;
+
+      const isSaved = appState.savedIds.indexOf(item.id) !== -1;
+      const hubInfo = PICKUP_HUBS.find(function (h) { return h.name === item.pickup; });
+      const sellerIsVerified = item.seller === `Maya Lin` ? appState.verification.verified : true;
+      if (titleEl) titleEl.textContent = item.title;
+
+      body.innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-photo">${renderItemPhotoMarkup(item)}</div>
+          <div style="display: grid; gap: var(--space-md);">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+              <span class="price-tag ${item.mode === `free` ? `is-free` : ``}">${escapeHtml(formatPriceLabel(item))}</span>
+              ${item.mode === `sale-swap` ? `<span class="swap-badge">Swap OK</span>` : ``}
+              <span class="condition-badge">${escapeHtml(item.condition)}</span>
+              <span class="condition-badge">${escapeHtml(item.category)}</span>
+            </div>
+
+            <p style="margin: 0; color: var(--on-surface);">${escapeHtml(item.description)}</p>
+
+            ${item.swapNote ? `
+              <div class="status-banner is-warning">
+                <i data-lucide="repeat" width="16" height="16" aria-hidden="true"></i>
+                <div><strong>Swap Preference:</strong> ${escapeHtml(item.swapNote)}</div>
+              </div>
+            ` : ``}
+
+            <div class="status-banner is-success">
+              <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+              <div>
+                <strong>Pickup Hub: ${escapeHtml(item.pickup)}</strong><br>
+                <span>${escapeHtml(item.landmark)}${hubInfo ? ` · ` + escapeHtml(hubInfo.hours) : ``}</span>
+              </div>
+            </div>
+
+            <div class="detail-seller-box">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="seller-avatar" style="width: 44px; height: 44px;">${renderSellerAvatarSvg(item.sellerAvatar, 44)}</span>
+                <div>
+                  <div style="font-weight: 700;">${escapeHtml(item.seller)}</div>
+                  <div class="seller-verified ${sellerIsVerified ? `` : `is-pending`}">
+                    <i data-lucide="${sellerIsVerified ? `badge-check` : `shield-alert`}" width="13" height="13" aria-hidden="true"></i>
+                    <span>${sellerIsVerified ? `.edu Verified (${escapeHtml(item.sellerEdu)})` : `Pending .edu Verification`} · ${item.sellerTrades} campus trades</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn btn-primary" onclick="closeModal('detail-modal'); startChatForItem('${item.id}');">
+                <i data-lucide="message-circle" width="16" height="16" aria-hidden="true"></i>
+                <span>Message Seller</span>
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="toggleSaveItem(event, '${item.id}'); openDetailModal('${item.id}');">
+                <i data-lucide="bookmark" width="16" height="16" aria-hidden="true"></i>
+                <span>${isSaved ? `Saved` : `Save Item`}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal(`detail-modal`);
+    }
+
+    /* -------------------- 2. List an Item & Photo Upload -------------------- */
+    function openListModal() {
+      const fb = document.getElementById(`list-form-feedback`);
+      if (fb) fb.style.display = `none`;
+      openModal(`list-modal`);
+    }
+
+    function triggerPhotoFileDialog() {
+      const inp = document.getElementById(`item-photo-input`);
+      if (inp) inp.click();
+    }
+
+    function handleDropzoneKey(event) {
+      if (event.key === `Enter` || event.key === ` `) {
+        event.preventDefault();
+        triggerPhotoFileDialog();
+      }
+    }
+
+    function handlePhotoDragOver(event) {
+      event.preventDefault();
+      const dz = document.getElementById(`photo-dropzone`);
+      if (dz) dz.classList.add(`is-dragover`);
+    }
+
+    function handlePhotoDragLeave(event) {
+      event.preventDefault();
+      const dz = document.getElementById(`photo-dropzone`);
+      if (dz) dz.classList.remove(`is-dragover`);
+    }
+
+    function handlePhotoDrop(event) {
+      event.preventDefault();
+      const dz = document.getElementById(`photo-dropzone`);
+      if (dz) dz.classList.remove(`is-dragover`);
+      if (event.dataTransfer && event.dataTransfer.files) {
+        handlePhotoFileSelect(event.dataTransfer.files);
+      }
+    }
+
+    function handlePhotoFileSelect(files) {
+      if (!files || files.length === 0) return;
+      const file = files[0];
+      const fb = document.getElementById(`list-form-feedback`);
+      if (!file.type || file.type.indexOf(`image/`) !== 0) {
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-error`;
+          fb.textContent = `Unsupported file type. Please choose a JPG, PNG, or WebP image file.`;
+        }
+        return;
+      }
+      if (fb) fb.style.display = `none`;
+      if (pendingUploadBlobUrl) URL.revokeObjectURL(pendingUploadBlobUrl);
+      pendingUploadBlobUrl = URL.createObjectURL(file);
+      pendingUploadName = file.name;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      pendingUploadMeta = `${kb} KB · Local image preview ready`;
+
+      const dz = document.getElementById(`photo-dropzone`);
+      const previewCard = document.getElementById(`photo-preview-card`);
+      const previewImg = document.getElementById(`photo-preview-img`);
+      const fileNameEl = document.getElementById(`photo-file-name`);
+      const fileMetaEl = document.getElementById(`photo-file-meta`);
+      if (dz) dz.style.display = `none`;
+      if (previewCard) previewCard.style.display = `grid`;
+      if (previewImg) previewImg.src = pendingUploadBlobUrl;
+      if (fileNameEl) fileNameEl.textContent = pendingUploadName;
+      if (fileMetaEl) fileMetaEl.textContent = pendingUploadMeta;
+    }
+
+    function clearUploadedPhoto() {
+      if (pendingUploadBlobUrl) {
+        URL.revokeObjectURL(pendingUploadBlobUrl);
+        pendingUploadBlobUrl = null;
+      }
+      pendingUploadName = ``;
+      pendingUploadMeta = ``;
+      const inp = document.getElementById(`item-photo-input`);
+      const dz = document.getElementById(`photo-dropzone`);
+      const previewCard = document.getElementById(`photo-preview-card`);
+      if (inp) inp.value = ``;
+      if (dz) dz.style.display = `grid`;
+      if (previewCard) previewCard.style.display = `none`;
+    }
+
+    function onListingModeChange(modeVal) {
+      const priceInput = document.getElementById(`new-price`);
+      if (!priceInput) return;
+      if (modeVal === `free` || modeVal === `swap`) {
+        priceInput.value = `0`;
+        priceInput.disabled = true;
+      } else {
+        priceInput.disabled = false;
+        if (Number(priceInput.value) === 0) priceInput.value = `20`;
+      }
+    }
+
+    function suggestPickupLandmark(hubName) {
+      const landmarkInput = document.getElementById(`new-landmark`);
+      const found = PICKUP_HUBS.find(function (h) { return h.name === hubName; });
+      if (landmarkInput && found) landmarkInput.value = found.landmark;
+    }
+
+    function submitNewListing(event) {
+      event.preventDefault();
+      const titleEl = document.getElementById(`new-title`);
+      const catEl = document.getElementById(`new-category`);
+      const condEl = document.getElementById(`new-condition`);
+      const modeEl = document.getElementById(`new-mode`);
+      const priceEl = document.getElementById(`new-price`);
+      const swapEl = document.getElementById(`new-swap-note`);
+      const pickupEl = document.getElementById(`new-pickup`);
+      const landmarkEl = document.getElementById(`new-landmark`);
+      const descEl = document.getElementById(`new-description`);
+      const fb = document.getElementById(`list-form-feedback`);
+
+      const title = titleEl ? titleEl.value.trim() : ``;
+      if (title.length < 3) {
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-error`;
+          fb.textContent = `Please enter an item title (at least 3 characters).`;
+        }
+        return;
+      }
+
+      const category = catEl ? catEl.value : `Textbooks`;
+      const mode = modeEl ? modeEl.value : `sale-swap`;
+      const price = (mode === `free` || mode === `swap`) ? 0 : Math.max(0, Number(priceEl ? priceEl.value : 20) || 0);
+      const newId = `custom-` + Date.now();
+
+      if (pendingUploadBlobUrl) {
+        sessionPhotoUrls[newId] = pendingUploadBlobUrl;
+        pendingUploadBlobUrl = null;
+      }
+
+      const visualByCat = {
+        'Textbooks': `calculus`,
+        'Dorm Essentials': `lamp`,
+        'Electronics': `keyboard`,
+        'Clothing': `crewneck`,
+        'Free Swaps': `kettle`
+      };
+
+      const newItem = {
+        id: newId,
+        title: title,
+        category: mode === `free` ? `Free Swaps` : category,
+        condition: condEl ? condEl.value : `Like New`,
+        mode: mode,
+        price: price,
+        retailPrice: price > 0 ? Math.round(price * 2.2) : 40,
+        swapNote: swapEl ? swapEl.value.trim() : ``,
+        description: (descEl && descEl.value.trim()) ? descEl.value.trim() : `Listed by Maya Lin for safe on-campus handoff.`,
+        seller: `Maya Lin`,
+        sellerEdu: appState.verification.verified ? appState.verification.eduEmail : `mlin@campus.edu`,
+        sellerTrades: 4,
+        sellerAvatar: { skin: `#efd0b9`, hair: `#241b17`, shirt: `#6d432a`, style: `bob`, glasses: true },
+        pickup: pickupEl ? pickupEl.value : `Library Plaza`,
+        landmark: landmarkEl ? landmarkEl.value.trim() : `West Steps Bench & Book Drop`,
+        savedCount: 1,
+        visualKey: visualByCat[category] || `default`,
+        createdAt: Date.now(),
+        isCustom: true
+      };
+
+      appState.listings.unshift(newItem);
+      const formEl = document.getElementById(`list-item-form`);
+      if (formEl) formEl.reset();
+      if (priceEl) { priceEl.disabled = false; priceEl.value = `20`; }
+      clearUploadedPhoto();
+      suggestPickupLandmark(`Library Plaza`);
+      closeModal(`list-modal`);
+      resetAllFilters();
+      renderAll();
+      persistState();
+      showToast(`Published "${newItem.title}" at ${newItem.pickup}`);
+    }
+
+    /* -------------------- 3. Student Identity Verification (.edu) -------------------- */
+    function openVerifyModal() {
+      renderVerifyModalBody();
+      openModal(`verify-modal`);
+    }
+
+    function renderVerifyModalBody() {
+      const body = document.getElementById(`verify-modal-body`);
+      if (!body) return;
+      const v = appState.verification;
+
+      if (v.verified) {
+        body.innerHTML = `
+          <div class="status-banner is-success">
+            <i data-lucide="badge-check" width="20" height="20" aria-hidden="true"></i>
+            <div>
+              <strong>Verified Campus Student</strong><br>
+              <span>Your .edu email and Student ID badge are confirmed for trusted trading across all 5 campus pickup hubs.</span>
+            </div>
+          </div>
+
+          <div class="verify-card">
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              <span class="avatar-wrap" style="width: 56px; height: 56px;">${renderSellerAvatarSvg({ skin: `#efd0b9`, hair: `#241b17`, shirt: `#6d432a`, style: `bob`, glasses: true }, 56)}</span>
+              <div>
+                <div style="font-family: var(--font-headline); font-size: 1.35rem; font-weight: 700;">Maya Lin</div>
+                <div class="seller-verified">
+                  <i data-lucide="shield-check" width="14" height="14" aria-hidden="true"></i>
+                  <span>${escapeHtml(v.eduEmail)} · ID ${escapeHtml(v.studentId)}</span>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--on-surface-variant); margin-top: 2px;">${escapeHtml(v.classYear)} · Verified ${escapeHtml(v.verifiedAt)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" onclick="resetVerification()">Re-verify / Update .edu</button>
+            <button type="button" class="btn btn-primary" onclick="closeModal('verify-modal')">Done</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="status-banner is-warning">
+            <i data-lucide="shield-alert" width="18" height="18" aria-hidden="true"></i>
+            <div>
+              <strong>Verification Pending</strong><br>
+              <span>Verify your university <strong>.edu</strong> email and Student ID to unlock your trusted green student badge on listings and chats.</span>
+            </div>
+          </div>
+
+          <div id="verify-feedback" style="display: none;"></div>
+
+          <form id="verify-form" onsubmit="completeVerification(event)" style="display: grid; gap: var(--space-md);">
+            <div class="form-two-col">
+              <div class="field-group">
+                <label class="field-label" for="verify-email">University .edu Email</label>
+                <input type="email" id="verify-email" class="input-control" required placeholder="maya.lin@university.edu" value="${escapeHtml(v.eduEmail || `maya.lin@university.edu`)}">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="verify-student-id">Student ID Number</label>
+                <input type="text" id="verify-student-id" class="input-control" required placeholder="SC-2026-4819" value="${escapeHtml(v.studentId || `SC-2026-4819`)}">
+              </div>
+            </div>
+
+            <div class="form-two-col">
+              <div class="field-group">
+                <label class="field-label" for="verify-year">Academic Standing</label>
+                <select id="verify-year" class="select-control">
+                  <option value="Class of 2027">Class of 2027 (Junior)</option>
+                  <option value="Class of 2028">Class of 2028 (Sophomore)</option>
+                  <option value="Class of 2029">Class of 2029 (Freshman)</option>
+                  <option value="Class of 2026">Class of 2026 (Senior)</option>
+                  <option value="Graduate Student">Graduate Student</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="verify-id-photo">Student ID Card Photo (optional)</label>
+                <input type="file" id="verify-id-photo" class="input-control" accept="image/*" onchange="handleIdPhotoUpload(this.files)">
+              </div>
+            </div>
+
+            <div id="id-photo-preview-note" style="display: ${pendingIdPhotoBlobUrl ? `flex` : `none`};" class="status-banner is-success"></div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md);">
+              <div class="field-group" style="flex: 1; min-width: 180px;">
+                <label class="field-label" for="verify-code">6-Digit .edu Verification Code</label>
+                <input type="text" id="verify-code" class="input-control" maxlength="6" placeholder="Click Send Code first" value="">
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="sendDemoVerificationCode()">
+                <i data-lucide="mail" width="15" height="15" aria-hidden="true"></i>
+                <span>Send .edu Code</span>
+              </button>
+            </div>
+
+            <div class="code-inbox-demo" id="verify-code-inbox" style="display: none;"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: var(--space-sm);">
+              <button type="button" class="btn btn-secondary" onclick="closeModal('verify-modal')">Cancel</button>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i>
+                <span>Verify Student Badge</span>
+              </button>
+            </div>
+          </form>
+        `;
+      }
+      refreshIcons();
+    }
+
+    function handleIdPhotoUpload(files) {
+      if (!files || files.length === 0) return;
+      const file = files[0];
+      if (!file.type || file.type.indexOf(`image/`) !== 0) return;
+      if (pendingIdPhotoBlobUrl) URL.revokeObjectURL(pendingIdPhotoBlobUrl);
+      pendingIdPhotoBlobUrl = URL.createObjectURL(file);
+      const note = document.getElementById(`id-photo-preview-note`);
+      if (note) {
+        note.style.display = `flex`;
+        note.textContent = `Student ID photo attached: ${file.name} (verified locally, never stored on public servers).`;
+      }
+    }
+
+    function sendDemoVerificationCode() {
+      const emailEl = document.getElementById(`verify-email`);
+      const fb = document.getElementById(`verify-feedback`);
+      const inbox = document.getElementById(`verify-code-inbox`);
+      const email = emailEl ? emailEl.value.trim() : ``;
+
+      if (!/^[^\s@]+@[^\s@]+\.edu$/i.test(email)) {
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-error`;
+          fb.textContent = `Please enter a valid university .edu email address (e.g., maya.lin@university.edu).`;
+        }
+        return;
+      }
+      if (fb) fb.style.display = `none`;
+      generatedVerifyCode = String(Math.floor(100000 + Math.random() * 900000));
+      if (inbox) {
+        inbox.style.display = `flex`;
+        inbox.innerHTML = `
+          <span><strong>Campus Inbox Preview (${escapeHtml(email)}):</strong> Your code is <strong>${generatedVerifyCode}</strong></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="autofillVerifyCode()">Auto-fill Code</button>
+        `;
+      }
+    }
+
+    function autofillVerifyCode() {
+      const codeInput = document.getElementById(`verify-code`);
+      if (codeInput && generatedVerifyCode) codeInput.value = generatedVerifyCode;
+    }
+
+    function completeVerification(event) {
+      event.preventDefault();
+      const emailEl = document.getElementById(`verify-email`);
+      const idEl = document.getElementById(`verify-student-id`);
+      const yearEl = document.getElementById(`verify-year`);
+      const codeEl = document.getElementById(`verify-code`);
+      const fb = document.getElementById(`verify-feedback`);
+
+      const email = emailEl ? emailEl.value.trim() : ``;
+      const studentId = idEl ? idEl.value.trim() : ``;
+      const code = codeEl ? codeEl.value.trim() : ``;
+
+      if (!/^[^\s@]+@[^\s@]+\.edu$/i.test(email)) {
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-error`;
+          fb.textContent = `A valid .edu email address is required for Student Identity Verification.`;
+        }
+        return;
+      }
+      if (studentId.length < 4) {
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-error`;
+          fb.textContent = `Please enter your campus Student ID number (at least 4 characters).`;
+        }
+        return;
+      }
+      if (!generatedVerifyCode) {
+        sendDemoVerificationCode();
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-warning`;
+          fb.textContent = `We sent a 6-digit code to your campus inbox preview below. Click Auto-fill Code, then submit.`;
+        }
+        return;
+      }
+      if (code !== generatedVerifyCode) {
+        if (fb) {
+          fb.style.display = `flex`;
+          fb.className = `status-banner is-error`;
+          fb.textContent = `Verification code does not match (${generatedVerifyCode}). Please check your campus inbox preview.`;
+        }
+        return;
+      }
+
+      appState.verification = {
+        verified: true,
+        eduEmail: email,
+        studentId: studentId,
+        classYear: yearEl ? yearEl.value : `Class of 2027`,
+        verifiedAt: `Dec 12, 2026`
+      };
+      renderHeaderUser();
+      renderListings();
+      renderVerifyModalBody();
+      persistState();
+      showToast(`Student identity verified with ${email}`);
+    }
+
+    function resetVerification() {
+      appState.verification.verified = false;
+      generatedVerifyCode = ``;
+      renderHeaderUser();
+      renderListings();
+      renderVerifyModalBody();
+      persistState();
+    }
+
+    /* -------------------- 4. Buyer & Seller Chat System -------------------- */
+    function openChatModal() {
+      renderChatThreads();
+      renderActiveChat();
+      openModal(`chat-modal`);
+    }
+
+    function startChatForItem(itemId) {
+      const item = appState.listings.find(function (it) { return it.id === itemId; });
+      if (!item) return;
+
+      let existing = appState.threads.find(function (t) { return t.itemId === itemId; });
+      if (!existing) {
+        existing = {
+          id: `thread-` + itemId,
+          itemId: item.id,
+          itemTitle: item.title,
+          itemPriceLabel: formatPriceLabel(item),
+          itemPickup: item.pickup,
+          visualKey: item.visualKey || `default`,
+          sellerName: item.seller,
+          sellerAvatar: item.sellerAvatar,
+          unread: false,
+          messages: [
+            {
+              sender: `them`,
+              text: `Hi! Feel free to ask about "${item.title}" or suggest a meetup time at ${item.pickup}.`,
+              time: `Just now`
+            }
+          ]
+        };
+        appState.threads.unshift(existing);
+      }
+      appState.activeThreadId = existing.id;
+      existing.unread = false;
+      renderKpis();
+      persistState();
+      openChatModal();
+    }
+
+    function selectChatThread(threadId) {
+      appState.activeThreadId = threadId;
+      const t = appState.threads.find(function (th) { return th.id === threadId; });
+      if (t) t.unread = false;
+      renderKpis();
+      renderChatThreads();
+      renderActiveChat();
+      persistState();
+    }
+
+    function renderChatThreads() {
+      const listEl = document.getElementById(`chat-thread-list`);
+      if (!listEl) return;
+      let html = ``;
+      appState.threads.forEach(function (thread) {
+        const lastMsg = thread.messages[thread.messages.length - 1];
+        const active = thread.id === appState.activeThreadId;
+        html += `
+          <button type="button" class="chat-thread-btn ${active ? `is-active` : ``}" onclick="selectChatThread('${thread.id}')">
+            <span class="seller-avatar" style="width: 36px; height: 36px;">${renderSellerAvatarSvg(thread.sellerAvatar, 36)}</span>
+            <span class="chat-thread-meta">
+              <span class="chat-thread-top">
+                <span class="chat-thread-name">${escapeHtml(thread.sellerName)}</span>
+                ${thread.unread ? `<span class="unread-dot" aria-label="Unread"></span>` : ``}
+              </span>
+              <span class="chat-thread-item">${escapeHtml(thread.itemTitle)}</span>
+              <span class="chat-thread-preview">${escapeHtml(lastMsg ? lastMsg.text : ``)}</span>
+            </span>
+          </button>
+        `;
+      });
+      listEl.innerHTML = html;
+    }
+
+    function renderActiveChat() {
+      const ctxEl = document.getElementById(`chat-item-context`);
+      const msgEl = document.getElementById(`chat-messages`);
+      if (!ctxEl || !msgEl) return;
+
+      const thread = appState.threads.find(function (t) { return t.id === appState.activeThreadId; }) || appState.threads[0];
+      if (!thread) return;
+
+      ctxEl.innerHTML = `
+        <div class="chat-context-left">
+          <div class="chat-item-thumb">${renderItemPhotoMarkup({ id: thread.itemId, title: thread.itemTitle, visualKey: thread.visualKey })}</div>
+          <div style="min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(thread.itemTitle)}</div>
+            <div style="font-size: 0.78rem; color: var(--on-surface-variant);">
+              <strong>${escapeHtml(thread.itemPriceLabel)}</strong> · Pickup: ${escapeHtml(thread.itemPickup)} · ${escapeHtml(thread.sellerName)} (.edu Verified)
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('chat-modal'); openDetailModal('${thread.itemId}');">View Item</button>
+      `;
+
+      let html = ``;
+      thread.messages.forEach(function (m) {
+        const cls = m.sender === `me` ? `is-me` : `is-them`;
+        html += `
+          <div class="msg-bubble ${cls}">
+            <div>${escapeHtml(m.text)}</div>
+            ${m.meetupSlot ? `<div class="meetup-proposal-card"><i data-lucide="calendar-clock" width="13" height="13" aria-hidden="true"></i><span>${escapeHtml(m.meetupSlot)}</span></div>` : ``}
+            <div class="msg-time">${escapeHtml(m.time)}</div>
+          </div>
+        `;
+      });
+      msgEl.innerHTML = html;
+      msgEl.scrollTop = msgEl.scrollHeight;
+      refreshIcons();
+    }
+
+    function sendQuickMessage(text) {
+      appendChatMessage(text, null);
+    }
+
+    function proposePickupSlot() {
+      const thread = appState.threads.find(function (t) { return t.id === appState.activeThreadId; });
+      if (!thread) return;
+      const slot = `${thread.itemPickup} · Tomorrow 12:30 PM`;
+      appendChatMessage(`Does this campus meetup slot work for you?`, slot);
+    }
+
+    function submitChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById(`chat-input`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = ``;
+      appendChatMessage(text, null);
+    }
+
+    function appendChatMessage(text, meetupSlot) {
+      const thread = appState.threads.find(function (t) { return t.id === appState.activeThreadId; });
+      if (!thread) return;
+      const nowLabel = new Date().toLocaleTimeString(`en-US`, { hour: `numeric`, minute: `2-digit` });
+
+      thread.messages.push({
+        sender: `me`,
+        text: text,
+        time: nowLabel,
+        meetupSlot: meetupSlot || null
+      });
+      renderChatThreads();
+      renderActiveChat();
+      persistState();
+
+      /* Context-aware simulated student seller reply */
+      const targetThreadId = thread.id;
+      setTimeout(function () {
+        const target = appState.threads.find(function (t) { return t.id === targetThreadId; });
+        if (!target) return;
+        const replyText = meetupSlot
+          ? `That works! Let's meet at ${target.itemPickup} then — look for my brown campus tote.`
+          : `Thanks for reaching out! ${target.itemPickup} is easy for me between classes. Let me know what time suits you best.`;
+        target.messages.push({
+          sender: `them`,
+          text: replyText,
+          time: new Date().toLocaleTimeString(`en-US`, { hour: `numeric`, minute: `2-digit` })
+        });
+        renderChatThreads();
+        renderActiveChat();
+        persistState();
+      }, 650);
+    }
+
+    /* -------------------- 5. Saved Items Modal -------------------- */
+    function openSavedModal() {
+      const body = document.getElementById(`saved-modal-body`);
+      if (!body) return;
+      const savedItems = appState.listings.filter(function (it) {
+        return appState.savedIds.indexOf(it.id) !== -1;
+      });
+
+      if (savedItems.length === 0) {
+        body.innerHTML = `
+          <div class="empty-state" style="padding: var(--space-xl) var(--space-md);">
+            <i data-lucide="bookmark" width="32" height="32" aria-hidden="true"></i>
+            <h3>No saved items yet</h3>
+            <p>Click the bookmark icon on any campus listing to keep track of textbooks, dorm gear, or free swaps.</p>
+            <button type="button" class="btn btn-primary" onclick="closeModal('saved-modal')">Browse Listings</button>
+          </div>
+        `;
+      } else {
+        let html = ``;
+        savedItems.forEach(function (it) {
+          html += `
+            <div class="saved-row">
+              <div class="saved-row-left">
+                <div class="saved-thumb">${renderItemPhotoMarkup(it)}</div>
+                <div style="min-width: 0;">
+                  <div style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(it.title)}</div>
+                  <div style="font-size: 0.8rem; color: var(--on-surface-variant);">${escapeHtml(formatPriceLabel(it))} · ${escapeHtml(it.pickup)}</div>
+                </div>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-shrink: 0;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('saved-modal'); startChatForItem('${it.id}');">Chat</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSaveItem(event, '${it.id}'); openSavedModal();">Remove</button>
+              </div>
+            </div>
+          `;
+        });
+        body.innerHTML = html;
+      }
+      openModal(`saved-modal`);
+    }
+
+    /* -------------------- Init -------------------- */
+    async function initApp() {
+      await hydrateState();
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
